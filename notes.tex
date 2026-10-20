@@ -3309,7 +3309,7 @@ Notiamo che la matrice $E_1^{-1}E_2^{-1}\dots E_k^{-1} = I + \boldsymbol{\ell}_1
 
 Possiamo ora enunciare il risultato promesso.
 
-\begin{theorem}
+\begin{theorem} \label{thm:prodottoLUugualeA}
     Sia data una matrice $A\in\mathbb{R}^{n\times n}$, supponiamo di non incontrare mai pivot $(U_k)_{kk}$ nulli durante l'eliminazione di Gauss. Allora, dopo ogni passo dell'eliminazione si ha $L_k U_k = A$. In particolare, dopo $n-1$ passi, otteniamo la \emph{fattorizzazione LU} $A = LU = L_{n}U_{n}$, in cui $L$ è una matrice triangolare inferiore con tutti $1$ sulla diagonale, e $U$ è una matrice triangolare superiore.
 \end{theorem}
 \begin{proof}
@@ -3321,7 +3321,7 @@ Possiamo ora enunciare il risultato promesso.
 \end{proof}
 
 \begin{remark}
-    Nel codice che abbiamo scritto per la fattorizzazione LU non abbiamo mai scritto esplicitamente moltiplicazioni di matrici \lstinline{Ek*Uk}, ma abbiamo invece calcolato $U_{k+1}$ sommando opportuni multipli delle righe, quindi sfruttando la struttura delle matrici $E_k$. Questo è computazionalmente più efficiente: se avessimo scritto ogni passo dell'eliminazione di Gauss come un prodotto di matrici, per esempio \lstinline{U2 = E1*U1}, Matlab avrebbe usato  l'algoritmo generale per calcolare un prodotto matrice-matrice, che è molto più costoso. Solo effettuare il prodotto $U_2 = E_1 U_1$ al primo passo avrebbe richiesto $2n^3 + \mathcal{O}(n^2)$ operazioni aritmetiche: più di quello che abbiamo speso per tutta la fattorizzazione!
+    Nel codice che abbiamo scritto per la fattorizzazione LU non abbiamo mai scritto esplicitamente moltiplicazioni di matrici \lstinline{Ek * Uk}, ma abbiamo invece calcolato $U_{k+1}$ tramite combinazioni lineari delle righe, quindi sfruttando la struttura delle matrici $E_k$. Questo è importante: se avessimo scritto ogni passo dell'eliminazione di Gauss come un prodotto di matrici, per esempio \lstinline{U2 = E1 * U1}, Matlab avrebbe usato l'algoritmo generale per calcolare un prodotto matrice-matrice, che è molto più costoso. Solo effettuare il prodotto $U_2 = E_1 U_1$ al primo passo avrebbe richiesto $\sim 2n^3$ operazioni aritmetiche: più di quello che abbiamo speso per tutta la fattorizzazione!
 \end{remark}
 
 \paragraph{Esistenza della fattorizzazione LU}
@@ -3334,36 +3334,7 @@ Definiamo le \emph{sottomatrici principali di testa} di una matrice $A$ come $A_
 Data una matrice $A\in\mathbb{C}^{n\times n}$, supponiamo che le sottomatrici principali di testa $A_{1:k,1:k}$ di $A$, per $k=1,\dots,n-1$, siano tutte invertibili. Allora, è possibile portare a termine l'algoritmo di fattorizzazione LU senza mai incontrare pivot nulli, e quindi esiste una fattorizzazione LU di $A$.
 \end{theorem}
 \begin{proof}
-Partiamo dall'equazione
-\begin{equation} \label{fattLU}
-A = 
-\underbrace{
-\begin{bmatrix}
-    \vphantom{\ell_{k+1,k}}  1\\
-    \vphantom{\ell_{k+1,k}} \ell_{21} & \ddots\\
-    \vphantom{\ell_{k+1,k}}  \vdots & \vdots & 1\\
-    \vphantom{\ell_{k+1,k}}  \vdots & \vdots & \ell_{k+1,k} & 1\\
-    \vphantom{\ell_{k+1,k}}  \vdots & \vdots & \ell_{k+2,k} & 0 & 1\\
-    \vphantom{\ell_{k+1,k}}  \vdots & \vdots & \vdots & 0 & \ddots & \ddots\\
-    \vphantom{\ell_{k+1,k}}  \ell_{n1} & \dots & \ell_{n,k} & 0 & \dots & 0 & 1\\
-\end{bmatrix}
-}_{L_{k+1} = E_1^{-1}E_2^{-1}\dots E_k^{-1}}
-\underbrace{
-\begin{bmatrix}
-     \vphantom{\ell_{k+1,k}} U_{11} & U_{12} & \dots & & & &U_{1,n} \\
-     \vphantom{\ell_{k+1,k}} 0 & \ddots  & \dots & \dots & \dots &\dots & \vdots\\
-     \vphantom{\ell_{k+1,k}} 0 & \ddots & U_{kk} & \dots & \dots & \dots & \vdots\\
-     \vphantom{\ell_{k+1,k}} 0 & \dots & 0 & U_{k+1,k+1} & U_{k+1,k+2} & \dots & U_{k+1,n}\\
-     \vphantom{\ell_{k+1,k}} 0 & \dots & 0 & U_{k+2,k+1} & U_{k+2,k+2} & &\vdots\\
-     \vphantom{\ell_{k+1,k}} 0 & \dots & 0 & \vdots & \vdots& \ddots & \vdots\\
-     \vphantom{\ell_{k+1,k}} 0 & \dots & 0 & U_{n,k+1} & U_{n,k+2} & \dots & U_{n,n}\\
-\end{bmatrix}.
-}_{U_{k+1}}
-\end{equation}
-che mostra le matrici ottenute dopo i primi $k$ passi della fattorizzazione. Siamo quindi pronti per fare il passo $k+1$, e vogliamo controllare se il pivot $(U_{k+1})_{k+1,k+1}$ è zero.
-
-La matrice $A_{1:k+1,1:k+1}$ è uguale al prodotto tra le prime $k+1$ righe di $L_{k+1}$ e le prime $k+1$ colonne di $U_{k+1}$. In realtà, per come sono messi gli zeri, ci basta considerare le due matrici $(k+1)\times(k+1)$ ottenute prendendo le prime $k+1$ righe e $k+1$ colonne delle matrici al membro di destra, cioè $L_{1:k+1,1:k+1}$ e $U_{1:k+1,1:k+1}$. Difatti tutti gli elementi alla destra di $L_{1:k+1,1:k+1}$ sono zeri, quindi quando facciamo il prodotto con gli elementi sotto $U_{1:k+1,1:k+1}$ (che pure \emph{non} sono tutti zeri!) otteniamo zero.
-
+Supponiamo di aver potuto già eseguire i primi $k-1$ passi della fattorizzazione $LU$ di $A$ senza aver ancora incontrato pivot nulli, ed essere arrivati al passo $k$, in cui dobbiamo dividere per il pivot $U_{kk}$. Vogliamo determinare se $U_{kk}$ è zero o no. Se immaginiamo di eseguire gli stessi passi di eliminazione di Gauss / fattorizzazione $LU$ sulla sottomatrice $A_{1:k,1:k}$, notiamo che le quantità che andiamo a calcolare sono le stesse che compaiono in questi primi $k$ passi della fattorizzazione di $A$: difatti, i moltiplicatori e gli elementi di $U$ che compaiono nelle prime $k$ righe e colonne dipendono solo dagli elementi che stanno in queste righe e colonne.
 \begin{figure}[H]
 \[
 \begin{tikzpicture}[baseline=(m.center)]
@@ -3377,7 +3348,7 @@ La matrice $A_{1:k+1,1:k+1}$ è uguale al prodotto tra le prime $k+1$ righe di $
 * & * & * & * & * \\
 * & * & * & * & * \\
 };
-\node[red,above of=m-1-2, node distance=3ex] {$A_{1:k+1,1:k+1}$};
+\node[red,above of=m-1-2, node distance=3ex] {$A_{1:k,1:k}$};
 \draw[red, thick]
   (m-1-1.north west) rectangle (m-3-3.south east);
 \end{tikzpicture}
@@ -3393,11 +3364,11 @@ La matrice $A_{1:k+1,1:k+1}$ è uguale al prodotto tra le prime $k+1$ righe di $
 * & * & 0 & 1 & 0 \\
 * & * & 0 & 0 & 1 \\
 };
-\node[blue,above of=m-1-2, node distance=3ex] {$L_{1:k+1,1:k+1}$};
+\node[blue,above of=m-1-2, node distance=3ex] {$L_{1:k,1:k}$};
 \draw[blue, thick]
   (m-1-1.north west) rectangle (m-3-3.south east);
-\fill[blue, opacity=0.3]
-  (m-1-1.north west) rectangle (m-3-5.south east);
+% \fill[blue, opacity=0.3]
+%   (m-1-1.north west) rectangle (m-3-5.south east);
 \end{tikzpicture}
 \cdot
 \begin{tikzpicture}[baseline=(m.center)]
@@ -3411,27 +3382,28 @@ La matrice $A_{1:k+1,1:k+1}$ è uguale al prodotto tra le prime $k+1$ righe di $
 0 & 0 & * & * & * \\
 0 & 0 & * & * & * \\
 };
-\node[green,above of=m-1-2, node distance=3ex] {$U_{1:k+1,1:k+1}$};
+\node[green,above of=m-1-2, node distance=3ex] {$U_{1:k,1:k}$};
 \draw[green, thick]
   (m-1-1.north west) rectangle (m-3-3.south east);
-\fill[green, opacity=0.3]
-  (m-1-1.north west) rectangle (m-5-3.south east);
+% \fill[green, opacity=0.3]
+%   (m-1-1.north west) rectangle (m-5-3.south east);
 \end{tikzpicture}
 \]
-\caption{Esempio: $A_{1:3,1:3}$ è il prodotto delle prime 3 righe di $L_3$ (matrice $3\times 5$) e delle prime 3 colonne di $U_3$ (matrice $5\times 3$). In realtà, però, per come sono messi gli zeri ci basta moltiplicare $L_{1:3,1:3}$ e $U_{1:3,1:3}$ per ottenere lo stesso risultato.}
+\caption{Le sottomatrici di testa $1{:}3,1{:}3$ in $A$, $L$, $U$}
 \end{figure}
+In particolare, quella che otteniamo è una fattorizzazione LU di $A_{1:k,1:k}$, e quindi per il teorema~\ref{thm:prodottoLUugualeA} si ha
+\[
+A_{1:k,1:k} = L_{1:k,1:k}U_{1:k,1:k}.
+\]
+Vale allora (per il teorema di Binet) anche un'uguaglianza tra i determinanti:
+\[
+\det(A_{1:k,1:k}) = \det(L_{1:k,1:k}) \det(U(1:k,1:k)) = (1\cdot 1 \cdots \cdot 1)(U_{11}U_{22}\cdots U_{k-1,k-1}U_{kk}).
+\]
+($L_{1:k,1:k}$ e $U_{1:k,1:k}$ sono triangolari, quindi i loro determinanti sono semplicemente gli elementi sulla diagonale.) Poiché abbiamo supposto che $\det(A_{1:k,1:k})$ è diverso da zero, anche tutti i fattori del termine di destra devono essere diversi da zero, e in particolare $U_{kk} \neq 0$.
 
-Quindi abbiamo
-\[
-A_{1:k+1,1:k+1} = L_{1:k+1,1:k+1}U_{1:k+1,1:k+1}.
-\]
-Questa è una fattorizzazione LU della matrice $A_{1:k+1,1:k+1}$. In particolare, abbiamo
-\[
-\det A_{1:k+1,1:k+1} = (\det L_{1:k+1,1:k+1}) (\det U_{1:k+1,1:k+1}) = (1\cdot 1 \cdot \dots \cdot 1) (U_{11}U_{22}\cdots U_{k+1,k+1}).
-\]
-Quindi se $\det A_{1:k+1,1:k+1} \neq 0$, allora anche l'elemento $U_{k+1,k+1}$ è diverso da zero e possiamo effettuare il passo $k+1$-esimo dell'eliminazione di Gauss. Visto che ci sono $n-1$ passi nel metodo, mi basta guardare fino a $A_{1:n-1,1:n-1}$: la matrice $A$ stessa potrebbe essere singolare, e quindi potremmo avere $U_{nn}=0$, ma non importa: non ci sono passi successivi in cui dobbiamo dividere per esso.
+Quindi posso effettuare anche il passo $k$-esimo dell'eliminazione di Gauss / fattorizzazione LU. Visto che ci sono $n-1$ passi nel metodo, mi basta guardare fino a $A_{1:n-1,1:n-1}$: la matrice $A$ stessa potrebbe essere singolare, e quindi potremmo avere $U_{nn}=0$, ma non importa: non ci sono passi successivi in cui dobbiamo dividere per esso.
 \end{proof}
-% Quello che abbiamo appena dimostrato in realtà è un ``se e solo se'': se $A_{1:k+1,1:k+1}$ è la \emph{prima} sottomatrice principale di testa non invertibile, allora possiamo effettuare i primi $k$ passi, e $U_{11},\dots,U_{k,k}$ sono diversi da zero, ma arrivati al passo $k+1$ si ha $U_{k+1,k+1}=0$ e quindi l'eliminazione di Gauss fallisce.
+Quello che abbiamo appena dimostrato in realtà è un ``se e solo se'': se $A_{1:k,1:k}$ è la \emph{prima} sottomatrice principale di testa non invertibile, allora possiamo effettuare i primi $k-1$ passi, ma arrivati al passo $k+1$ si ha $U_{kk}=0$ e quindi l'algoritmo fallisce.
 
 \begin{remark}
     È possibile dimostrare che sotto le stesse ipotesi del teorema~\ref{thm:esistenzaLU} (sottomatrici principali di testa invertibili) quella costruita è l'\emph{unica} fattorizzazione LU della matrice $A$: cioè, l'unico modo di scrivere $A$ come prodotto di una matrice triangolare inferiore con $1$ sulla diagonale $L$, e una matrice triangolare superiore $U$.
@@ -3488,7 +3460,7 @@ A = \begin{bmatrix}
     1 & 1 & -1
 \end{bmatrix}.
 \]
-Questa matrice è ben condizionata (in tutte e tre le norme che abbiamo visto, il suo condizionamento è minore di 10), ma dopo il primo passo di eliminazione di Gauss otteniamo
+Questa matrice è ben condizionata: in tutte e tre le norme che abbiamo visto, il suo condizionamento è minore di 10. Però, dopo il primo passo di eliminazione di Gauss otteniamo
 \[
 U_2 = \begin{bmatrix}
     \varepsilon & 1 & 1\\
@@ -3505,13 +3477,17 @@ Se $\varepsilon$ è molto piccolo, $\varepsilon^{-1}$ è molto grande. In partic
     0 & -\varepsilon^{-1} & -\varepsilon^{-1}
 \end{bmatrix}.
 \]
-In particolare, le ultime due righe sono identiche. Pertanto al termine della fattorizzazione LU concludiamo (erroneamente) che la matrice è singolare, e non possiamo risolvere sistemi lineari. Ma in realtà la matrice di partenza $A$ è molto lontana dall'essere singolare: è una matrice ben condizionata e quindi non dovremmo incontrare problemi numerici con un algoritmo stabile. Anche in un esempio senza valori così estremi, possiamo vedere che quando $A_{11}$ è molto più piccolo degli altri valori presenti nella matrice dobbiamo sommare un numero molto grande a tutti gli elementi della sottomatrice $A_{2:3,2:3}$, e poi successivamente dobbiamo fare una sottrazione tra due valori molto grandi e molto vicini tra loro, al passo successivo dell'eliminazione. Questo causa perdita di precisione e problemi numerici.
+In particolare, le ultime due righe sono identiche. Pertanto al termine della fattorizzazione LU concludiamo (erroneamente) che la matrice è singolare, e non possiamo risolvere sistemi lineari. Ma in realtà la matrice di partenza $A$ è molto lontana dall'essere singolare: è una matrice ben condizionata e quindi non dovremmo incontrare problemi numerici nel risolvere un sistema lineare con un algoritmo stabile. Una situazione simile si verifica tutte le volte che abbiamo un pivot molto piccolo: il moltiplicatore corrispondente è grande, e quindi poi anche tutti gli elementi di $U$ che andiamo a calcolare (e poi sottrarre tra loro!) sono molto grandi. Si può dimostrare (noi non lo vediamo) che per la fattorizzazione LU vale
+\[
+\varepsilon_{alg} \stackrel{.}{\leq} \frac{\norm{L}\norm{U}}{\norm{A}}n\mathsf{u},
+\]
+quindi l'errore può essere molto grande quando $L$ e $U$ contengono elementi grandi.
 
-La soluzione per eliminare questi problemi è introdurre la possibilità di scambiare tra loro le righe durante la fattorizzazione. Ricordiamo, difatti, che il problema iniziale che vogliamo risolvere è un sistema lineare, cioè un'insieme di $n$ equazioni. Se scambiamo tra loro queste equazioni (quindi in particolare scambiando le righe della matrice $A$), la soluzione non cambia.
+La soluzione per eliminare questi problemi è introdurre la possibilità di scambiare tra loro le righe durante la fattorizzazione, come avete già fatto in passato nel corso di algebra lineare. Difatti, il problema che vogliamo risolvere è un sistema lineare, cioè un'insieme di $n$ equazioni: se scambiamo tra loro queste equazioni (cioè permutiamo le righe della matrice $A$), la soluzione non cambia.
 
 In particolare, vogliamo fare in modo da avere, ad ogni passo $k$, nella posizione del pivot $(k,k)$ il numero \emph{più grande} in valore assoluto tra quelli della colonna $(U_k)_{k:n,k}$. Questo scambio lo faremo sempre, non solo quando $(U_k)_{k,k}$ è molto piccolo.
 
-È interessante notare che questo criterio per scegliere il pivot è l'opposto di quello che usavate ad algebra lineare facendo i conti a mano: se per esempio i numeri della prima colonna erano $2,-4,-3,1$, tipicamente volevate avere $1$ come pivot in modo da non avere denominatori. Questa volta invece l'obiettivo è diverso: vogliamo pivot più grandi possibili (in valore assoluto), quindi scegliamo $-4$ come pivot.
+È interessante notare che questo criterio per scegliere il pivot è spesso l'opposto di quello che usavate ad algebra lineare facendo i conti a mano: se per esempio i numeri della prima colonna erano $2,-4,-3,1$, tipicamente volevate avere $1$ come pivot in modo da non dover lavorare con denominatori. Ora i conti li fa il computer con l'aritmetica di macchina, quindi i denominatori non sono un problema, e l'obiettivo è diverso: vogliamo pivot più grandi possibili (in valore assoluto), quindi scegliamo $-4$ come pivot.
 
 Scambiando righe opportunamente, possiamo sempre completare l'eliminazione di Gauss, come avete visto nel corso di algebra lineare. Tutte le volte che la matrice $A$ è invertibile, otterremo $n$ pivot, quindi una matrice $U$ triangolare superiore, con elementi non nulli sulla diagonale. Vogliamo interpretare questo processo di nuovo come una fattorizzazione; nelle prossime sezioni vediamo come farlo.
 
@@ -3541,7 +3517,7 @@ PA = \begin{bmatrix}
     \end{array}
 \end{bmatrix}.
 \]
-Abbiamo indicato la matrice di destra con $PA$ perché effettivamente si verifica che si può ottenere moltiplicando la matrice $A$ a sinistra per una matrice $P\in\mathbb{R}^{n\times n}$: la matrice ottenuta dalla matrice identità applicando alcuni scambi di righe (gli stessi applicati in $A$); ad esempio,
+Abbiamo indicato la matrice di destra con $PA$ perché effettivamente si può ottenere moltiplicando la matrice $A$ a sinistra per una matrice $P\in\mathbb{R}^{n\times n}$: è la matrice ottenuta dalla matrice identità applicando alcuni scambi di righe (gli stessi applicati in $A$). Nell'esempio qui sopra,
 \[
 P = 
 \begin{bmatrix}
@@ -3563,7 +3539,7 @@ P =
     0 & 0 & 1 & 0
 \end{bmatrix}.
 \]
-Una matrice di questo tipo è detta \emph{matrice di permutazione}, perché il suo effetto su vettori e matrici è quello di permutarne le entrate:
+Una matrice di questo tipo è detta \emph{matrice di permutazione}, perché il suo effetto su un vettore è quello di permutarne gli elementi:
 \[
 P\mathbf{x}
 =
