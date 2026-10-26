@@ -10,7 +10,7 @@
 
 \usepackage{tikz}
 \usepackage{pgfplots}
-\usetikzlibrary{decorations.pathmorphing, calc, matrix}
+\usetikzlibrary{decorations.pathmorphing, calc, matrix, positioning, fit, backgrounds}
 
 \usepackage[margin=1.4in]{geometry}
 
@@ -3448,7 +3448,7 @@ Il caso per colonne è analogo: con il ragionamento sopra concludiamo che $A^T$ 
 \end{proof}
 Osserviamo che se $A$ è dominante diagonale, allora lo sono anche tutte le sue sottomatrici principali di testa: le disuguaglianze diventano più forti perché stiamo omettendo dei termini. Quindi se $A$ è dominante diagonale allora ha sempre una fattorizzazione LU.
 
-\section{Pivoting}
+\section{Fattorizzazione LU con pivoting}
 
 \paragraph{Stabilità e necessità del pivoting}
 
@@ -3483,7 +3483,7 @@ In particolare, le ultime due righe sono identiche. Pertanto al termine della fa
 \]
 quindi l'errore può essere molto grande quando $L$ e $U$ contengono elementi grandi.
 
-La soluzione per eliminare questi problemi è introdurre la possibilità di scambiare tra loro le righe durante la fattorizzazione, come avete già fatto in passato nel corso di algebra lineare. Difatti, il problema che vogliamo risolvere è un sistema lineare, cioè un'insieme di $n$ equazioni: se scambiamo tra loro queste equazioni (cioè permutiamo le righe della matrice $A$), la soluzione non cambia.
+La soluzione per eliminare questi problemi è introdurre la possibilità di scambiare tra loro le righe durante la fattorizzazione (\emph{pivoting}), come avete già fatto in passato nel corso di algebra lineare. Difatti, il problema che vogliamo risolvere è un sistema lineare, cioè un'insieme di $n$ equazioni: se scambiamo tra loro queste equazioni (cioè permutiamo le righe della matrice $A$), la soluzione non cambia.
 
 In particolare, vogliamo fare in modo da avere, ad ogni passo $k$, nella posizione del pivot $(k,k)$ il numero \emph{più grande} in valore assoluto tra quelli della colonna $(U_k)_{k:n,k}$. Questo scambio lo faremo sempre, non solo quando $(U_k)_{k,k}$ è molto piccolo.
 
@@ -3561,11 +3561,154 @@ Vediamo ora un algoritmo che non suppone di conoscere a priori la matrice $P$, m
 
 \paragraph{Eliminazione di Gauss con pivoting (parziale)}
 
-Partiamo da una matrice $P_1 = I$. Al primo passo dell'eliminazione di Gauss, torviamo la riga $p$ dove sta l'elemento con $\abs{A_{p1}} = \max \abs{A_{i1}}$, e scambiamo la riga $p$ e la riga $1$. Questo corrisponde a rimpiazzare la matrice $A$ con una matrice $P_2A$, dove $P_2$ è la matrice che differisce dall'identità solo per lo scambio delle righe $1$ e $p$.
+Partiamo da una matrice $P_1 = I$. Al primo passo dell'eliminazione di Gauss, torviamo la riga $p$ dove sta l'elemento con $\abs{A_{p1}} = \max \abs{A_{i1}}$, e scambiamo la riga $p$ e la riga $1$. Questo corrisponde a rimpiazzare la matrice $A$ con una matrice $P_2A$, dove $P_2$ è la matrice che differisce dall'identità solo per lo scambio delle righe $1$ e $p$. Possiamo poi procedere con un passo di fattorizzazione LU, ottenendo due matrici $L_2$ e $U_2$ tali che $P_2A = L_2 U_2$.
 
-Similmente, prima di ogni passo $k$, individuiamo la riga dove sta il pivot $\abs{(U_k)_{pk}} = \max \abs{(U_k)_{k:n,k}}$, e scambiamo la riga $k$ con la riga $p$ nella matrice $P_k A$. Quella che otteniamo quindi è un'altra matrice ottenuta permutando le righe della matrice $A$, che possiamo quindi scrivere come $P_{k+1} A$, dove $P_k$ è un'opportuna matrice di permutazione.
+Similmente, prima di ogni passo $k$, individuiamo la riga dove sta il pivot $\abs{(U_k)_{pk}} = \max \abs{(U_k)_{k:n,k}}$, e scambiamo la riga $k$ con la riga $p$ nella matrice $P_k A$. Quella che otteniamo quindi è un'altra matrice ottenuta permutando le righe della matrice $A$, che possiamo quindi indicare come $P_{k+1} A$, dove $P_k$ è un'opportuna matrice di permutazione. Questo scambio di righe aggiuntivo, però, ha un effetto sull'uguaglianza: se era vero che $P_k A = L_k U_k$, dopo che abbiamo fatto un altro scambio di righe non è più vero che $P_{k+1}A = L_k U_k$. Come ripristinare questa uguaglianza?
 
-Notiamo che fino a questo punto l'algoritmo di fattorizzazione LU ha lavorato indipendentemente sulle righe da $k$ a $n$: se queste righe fossero state in un altro ordine nella matrice $A$, avremmo ottenuto le stesse matrici $L_k$ e $U_k$, solo con gli elementi calcolati nelle ultime righe in ordine diverso. Quindi per ottenere il risultato dei primi $k$ passi di fattorizzazione LU su questa matrice $P_{k+1} A$, dobbiamo semplicemente prendere le matrici $L_k$ e $U_k$ che abbiamo già calcolato, e scambiare gli elementi calcolati nelle righe $p$ e $k$. (Occhio: sulla matrice $L_k$, questo scambio si limita alle prime $k-1$ colonne, quelle contenenti gli elementi che abbiamo calcolato: gli elementi uguali a $1$ sulla diagonale restano al loro posto.)
+Notiamo che fino a questo punto l'algoritmo di fattorizzazione LU ha lavorato sulle righe da $k$ a $n$ in modo indipendente tra loro: se queste righe fossero state in un altro ordine nella matrice $A$, avremmo ottenuto le stesse matrici $L_k$ e $U_k$, solo con gli elementi calcolati nelle ultime righe in ordine diverso. Quindi per ottenere il risultato dei primi $k$ passi di fattorizzazione LU su questa matrice $P_{k+1} A$, dobbiamo semplicemente prendere le matrici $L_k$ e $U_k$ che abbiamo già calcolato, e scambiare tra loro gli elementi calcolati nelle righe $p$ e $k$. (Occhio: sulla matrice $L_k$, questo scambio si limita alle prime $k-1$ colonne, quelle contenenti i moltiplicatori: gli $1$ sulla diagonale restano al loro posto.)
+
+\begin{center}
+    \colorlet{rowA}{red!25}
+    \colorlet{rowB}{blue!25}
+    \colorlet{rowC}{green!35}
+    \colorlet{rowD}{orange!35}
+
+    \begin{tikzpicture}[
+    mat/.style={
+        matrix of math nodes,
+        inner sep=1.5pt,
+        nodes={minimum width=3.4mm, minimum height=4.2mm,
+            inner sep=0pt, anchor=center, font=\footnotesize},
+        left delimiter={[},
+        right delimiter={]}
+    },
+    hl/.style={rounded corners=2pt, inner sep=0.5pt, fill=#1}
+    ]
+    % ---------------------------------------------------------------
+    % First picture: P_2 A = X = L_2 U_2
+    % ---------------------------------------------------------------
+    % P_2: exchanges rows 1 and 3
+    \matrix (P) [mat] {
+        0 & 0 & 1 & 0 \\
+        0 & 1 & 0 & 0 \\
+        1 & 0 & 0 & 0 \\
+        0 & 0 & 0 & 1 \\
+    };
+    
+    \matrix (A) [mat, right=6mm of P] {
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+    };
+    
+    \node (eq1) [right=3mm of A] {$=$};
+    
+    \matrix (X) [mat, right=3mm of eq1] {
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+    };
+    
+    \node (eq2) [right=3mm of X] {$=$};
+    
+    \matrix (L) [mat, right=3mm of eq2] {
+        1     & 0 & 0 & 0 \\
+        \star & 1 & 0 & 0 \\
+        \star & 0 & 1 & 0 \\
+        \star & 0 & 0 & 1 \\
+    };
+    
+    \matrix (U) [mat, right=6mm of L] {
+        \star & \star & \star & \star \\
+        0     & \star & \star & \star \\
+        0     & \star & \star & \star \\
+        0     & \star & \star & \star \\
+    };
+    
+    % Row highlights: X = P_2 A, so rows 1 and 3 of A appear swapped in X
+    \begin{scope}[on background layer]
+        \foreach \r/\c in {1/rowA, 2/rowB, 3/rowC, 4/rowD}
+        \node [hl=\c, fit=(A-\r-1)(A-\r-4)] {};
+        \foreach \r/\c in {1/rowC, 2/rowB, 3/rowA, 4/rowD}
+        \node [hl=\c, fit=(X-\r-1)(X-\r-4)] {};
+        % L_2, U_2: stars take the color of the row of X they belong to
+        \node [hl=rowC, fit=(U-1-1)(U-1-4)] {};
+        \foreach \r/\c in {2/rowB, 3/rowA, 4/rowD} {
+        \node [hl=\c, fit=(L-\r-1)] {};
+        \node [hl=\c, fit=(U-\r-2)(U-\r-4)] {};
+        }
+    \end{scope}
+    
+    \node [below=2mm of P] {$P_2$};
+    \node [below=2mm of A] {$A$};
+    \node [below=2mm of L] {$L_2$};
+    \node [below=2mm of U] {$U_2$};
+    
+    % ---------------------------------------------------------------
+    % Second picture: P_3 A = X = \widehat{L}_2 \widehat{U}_2
+    % ---------------------------------------------------------------
+    % P_3: P_2 followed by the exchange of rows 2 and 3
+    \matrix (P3) [mat, below=11mm of P] {
+        0 & 0 & 1 & 0 \\
+        1 & 0 & 0 & 0 \\
+        0 & 1 & 0 & 0 \\
+        0 & 0 & 0 & 1 \\
+    };
+    
+    \matrix (A3) [mat, right=6mm of P3] {
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+    };
+    
+    \node (eq13) [right=3mm of A3] {$=$};
+    
+    \matrix (X3) [mat, right=3mm of eq13] {
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+        \star & \star & \star & \star \\
+    };
+    
+    \node (eq23) [right=3mm of X3] {$=$};
+    
+    \matrix (L3) [mat, right=3mm of eq23] {
+        1     & 0 & 0 & 0 \\
+        \star & 1 & 0 & 0 \\
+        \star & 0 & 1 & 0 \\
+        \star & 0 & 0 & 1 \\
+    };
+    
+    \matrix (U3) [mat, right=6mm of L3] {
+        \star & \star & \star & \star \\
+        0     & \star & \star & \star \\
+        0     & \star & \star & \star \\
+        0     & \star & \star & \star \\
+    };
+    
+    % Same as above, with red and blue exchanged in X, L, U
+    \begin{scope}[on background layer]
+        \foreach \r/\c in {1/rowA, 2/rowB, 3/rowC, 4/rowD}
+        \node [hl=\c, fit=(A3-\r-1)(A3-\r-4)] {};
+        \foreach \r/\c in {1/rowC, 2/rowA, 3/rowB, 4/rowD}
+        \node [hl=\c, fit=(X3-\r-1)(X3-\r-4)] {};
+        \node [hl=rowC, fit=(U3-1-1)(U3-1-4)] {};
+        \foreach \r/\c in {2/rowA, 3/rowB, 4/rowD} {
+        \node [hl=\c, fit=(L3-\r-1)] {};
+        \node [hl=\c, fit=(U3-\r-2)(U3-\r-4)] {};
+        }
+    \end{scope}
+    
+    \node [below=2mm of P3] {$P_3$};
+    \node [below=2mm of A3] {$A$};
+    \node [below=2mm of L3] {$\widehat{L}_2$};
+    \node [below=2mm of U3] {$\widehat{U}_2$};
+    \end{tikzpicture}
+
+\end{center}
 
 A questo punto, effettuiamo normalmente un passo di eliminazione di Gauss sulle matrici ottenute, ottenendo due nuove matrici $L_{k+1}$ e $U_{k+1}$. Per come abbiamo lavorato, vale ad ogni passo la relazione $P_k A = L_k U_k$.
 
