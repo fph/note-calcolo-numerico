@@ -4091,7 +4091,7 @@ già dopo il primo passaggio otteniamo una matrice con molti più non-zeri di qu
     0 & * & * & * & * & *\\
 \end{bmatrix}.
 \]
-Esistono metodi per risolvere sistemi lineari che riescono a sfruttare il fatto che $A$ sia una matrice sparsa, ottenendo un minore costo computazionale rispetto a $\mathcal{O}(n^3)$. Questi metodi sono molto simili a quelli che abbiamo visto nella prima sezione: producono, passo dopo passo, una successione di vettori, $\x^{(1)}, \x^{(2)}, \x^{(3)},\dots$ (ogni $\x^{(i)}$ è un vettore; mettiamo l'indice in alto per non confonderci con gli elementi). Sotto condizioni opportune (che vedremo), questa successione converge alla soluzione $\x$ di $A\x=\b$.
+Esistono metodi per risolvere sistemi lineari che riescono a sfruttare il fatto che $A$ sia una matrice sparsa, ottenendo un minore costo computazionale rispetto a $\mathcal{O}(n^3)$. Questi metodi sono molto simili a quelli che abbiamo visto nel primo capitolo: producono, passo dopo passo, una successione di vettori, $\x_1, \x_2, \x_3,\dots$ che converge (sotto condizioni opportune) alla soluzione $\x$ di $A\x=\b$.
 
 \paragraph{Metodi iterativi basati su splitting} Descriviamo ora un modo per ottenere un metodo iterativo a partire da uno \emph{splitting} della matrice $A$, cioè una scrittura del tipo $A = M - N$, dove $M\in\mathbb{C}^{n\times n}$ è una matrice invertibile. La soluzione $\x\in\mathbb{C}^{n}$ del sistema lineare soddisfa
 \begin{equation} \label{solsistema}
@@ -4101,13 +4101,13 @@ Esistono metodi per risolvere sistemi lineari che riescono a sfruttare il fatto 
 Questo suggerisce di impostare un'iterazione di punto fisso
 \begin{equation} \label{iterlin}
     \begin{cases}
-    \x^{(0)} \in \mathbb{C}^n & \text{fissato};\\
-    \x^{(k+1)} = M^{-1}(N\x^{(k)} + \mathbf{b}) & k=0,1,2,\dots
+    \x_0 \in \mathbb{C}^n & \text{fissato};\\
+    \x_{k+1} = M^{-1}(N\x_k + \mathbf{b}) & k=0,1,2,\dots
     \end{cases}
 \end{equation}
-Notiamo che questa iterazione si può implementare in modo efficiente se abbiamo un modo efficiente di risolvere il sistema lineare $M\x^{(k+1)} = \b + N\x^{(k)}$: per esempio, se $M$ è triangolare possiamo usare un processo di sostituzione. Tipicamente \emph{non} vogliamo calcolare $M^{-1}$, né tantomeno $M^{-1}N$, perché questo sarebbe troppo costoso.
+Notiamo che questa iterazione si può implementare in modo efficiente se abbiamo un modo efficiente di risolvere il sistema lineare $M\x_{k+1} = \b + N\x_k$: per esempio, se $M$ è triangolare possiamo usare un processo di sostituzione. Tipicamente \emph{non} vogliamo calcolare $M^{-1}$, né tantomeno $M^{-1}N$, perché questo sarebbe troppo costoso.
 
-La~\eqref{iterlin} è una versione ``multidimensionale'' del metodo di punto fisso $x_{k+1} = \Phi(x_k)$ che abbiamo già visto per equazioni non lineari. Parlando di quel metodo, avevamo visto che spesso la convergenza avviene solo quando il punto iniziale $\x^{(0)}$ è sufficientemente vicino alla soluzione $\x$. Per questi metodi, invece, la convergenza solitamente \emph{non} dipende dal punto iniziale, come vedremo. Questa è una conseguenza della linearità.
+La~\eqref{iterlin} è una versione ``multidimensionale'' del metodo di punto fisso $x_{k+1} = \Phi(x_k)$ che abbiamo già visto per equazioni non lineari. Parlando di quel metodo, avevamo visto che spesso la convergenza avviene solo quando il punto iniziale $\x_{0}$ è sufficientemente vicino alla soluzione $\x$. Per questi metodi, invece, la convergenza solitamente \emph{non} dipende dal punto iniziale, come vedremo. Questa è una conseguenza della linearità.
 
 \paragraph{Metodi di Jacobi e Gauss--Seidel} Due metodi iterativi sono particolarmente comuni per la loro semplicità. Il \emph{metodo di Jacobi} si ottiene scegliendo come $M$ una matrice diagonale che ha elementi diagonali uguali a quelli di $A$, cioè
 \[
@@ -4143,7 +4143,7 @@ M = \begin{bmatrix}
 La soluzione di sistemi lineari con $M$ è veloce perché $M$ è triangolare. Anche questo metodo è applicabile se e solo se $A_{ii} \neq 0$ per ogni $i$. 
 
 \paragraph{Implementazione del metodo di Jacobi}
-Per ottenere una formula più esplicita, partiamo scrivendo la relazione $M\x^{(k+1)} = \b + N\x^{(k)}$:
+Per ottenere una formula più esplicita, partiamo scrivendo la relazione $M\x_{k+1} = \b + N\x_k$:
 \[
 \begin{bmatrix}
     A_{11}\\
@@ -4152,10 +4152,10 @@ Per ottenere una formula più esplicita, partiamo scrivendo la relazione $M\x^{(
     & & & A_{nn}
 \end{bmatrix}
 \begin{bmatrix}
-    x_1^{(k+1)}\\
-    x_2^{(k+1)}\\
+    x_1^{k+1}\\
+    x_2^{k+1}\\
     \vdots\\
-    x_n^{(k+1)}\\
+    x_n^{k+1}\\
 \end{bmatrix}
 =
 \begin{bmatrix}
@@ -4172,28 +4172,28 @@ Per ottenere una formula più esplicita, partiamo scrivendo la relazione $M\x^{(
     A_{n1} & A_{n2} & \dots & 0
 \end{bmatrix}
 \begin{bmatrix}
-    x_1^{(k)}\\
-    x_2^{(k)}\\
+    x_1^{k}\\
+    x_2^{k}\\
     \vdots \\
-    x_n^{(k)}\\
+    x_n^{k}\\
 \end{bmatrix}
 \]
-La $i$-esima riga corrisponde a
+Abbiamo indicato con $x_i^k$ la componente $i$-esima del vettore $\x_k$; attenzione che qui il $k$ non è un esponente, ma solo una notazione per indicare una successione con due indici. La $i$-esima riga corrisponde a
 \[
-A_{ii}x_i^{(k+1)} = b_i - \sum_{\substack{j=1\\ j \neq i}}^n A_{ij}x_j^{(k)}
+A_{ii}x_i^{k+1} = b_i - \sum_{\substack{j=1\\ j \neq i}}^n A_{ij}x_j^{k}
 \]
-da cui possiamo ricavare $x_i^{(k+1)}$ ottenendo
+da cui possiamo ricavare $x_i^{k+1}$ ottenendo
 \[
-x_i^{(k+1)} = \frac{b_i - \sum_{\substack{j=1\\ j \neq i}}^n A_{ij}x_j^{(k)}}{A_{ii}} = \frac{b_i - \sum_{j=1}^{i-1} A_{ij}x_j^{(k)} - \sum_{j=i+1}^n A_{ij}x_j^{(k)} }{A_{ii}}, \quad i=1,2,\dots,n.
+x_i^{k+1} = \frac{b_i - \sum_{\substack{j=1\\ j \neq i}}^n A_{ij}x_j^{(k)}}{A_{ii}} = \frac{b_i - \sum_{j=1}^{i-1} A_{ij}x_j^{k} - \sum_{j=i+1}^n A_{ij}x_j^{k} }{A_{ii}}, \quad i=1,2,\dots,n.
 \]
-Con queste formule possiamo calcolare uno ad uno gli elementi di $\x^{(k+1)}$ a partire da quelli $\x^{(k)}$. Questo costituisce un'iterazione del metodo.
+Con queste formule possiamo calcolare uno ad uno gli elementi di $\x_{k+1}$ a partire da quelli $\x_{k}$. Questo costituisce un'iterazione del metodo.
 
 Il costo computazionale è di $2n$ operazioni aritmetiche per ogni $i$, quindi in totale $2n^2$ per ogni iterazione (il numero di iterazioni che servono per ottenere convergenza non è noto a priori, anzi, il metodo potrebbe non convergere del tutto). Inoltre, se
  sappiamo a priori che alcuni elementi $A_{ij}$ sono zero, possiamo restringere la somma agli elementi non-nulli; questo modifica il costo totale in $2nnz(A)$.
 
 \paragraph{Implementazione del metodo di Gauss--Seidel}
 
-Di nuovo, partiamo scrivendo la relazione $M\x^{(k+1)} = \b + N\x^{(k)}$:
+Di nuovo, partiamo scrivendo la relazione $M\x_{k+1} = \b + N\x_{k}$:
 \[
 \begin{bmatrix}
     A_{11}\\
@@ -4202,10 +4202,10 @@ Di nuovo, partiamo scrivendo la relazione $M\x^{(k+1)} = \b + N\x^{(k)}$:
     A_{n1}& A_{n2} &\dots & A_{nn}
 \end{bmatrix}
 \begin{bmatrix}
-    x_1^{(k+1)}\\
-    x_2^{(k+1)}\\
+    x_1^{k+1}\\
+    x_2^{k+1}\\
     \vdots\\
-    x_n^{(k+1)}\\
+    x_n^{k+1}\\
 \end{bmatrix}
 =
 \begin{bmatrix}
@@ -4222,79 +4222,79 @@ Di nuovo, partiamo scrivendo la relazione $M\x^{(k+1)} = \b + N\x^{(k)}$:
      & &  & 0
 \end{bmatrix}
 \begin{bmatrix}
-    x_1^{(k)}\\
-    x_2^{(k)}\\
+    x_1^{k}\\
+    x_2^{k}\\
     \vdots \\
-    x_n^{(k)}\\
+    x_n^{k}\\
 \end{bmatrix}.
 \]
 L'equazione corrispondente alla riga $i$-esima è
 \[
-\sum_{j=1}^i A_{ij}x_j^{(k+1)} = b_i - \sum_{j=i+1}^n A_{ij}x_j^{(k)}. 
+\sum_{j=1}^i A_{ij}x_j^{k+1} = b_i - \sum_{j=i+1}^n A_{ij}x_j^{k}. 
 \]
-Risolvendola per $x_{i}^{(k+1)}$ otteniamo
+Risolvendola per $x_{i}^{k+1}$ otteniamo
 \begin{equation} \label{GS}
-    x_{i}^{(k+1)} = \frac{b_i - \sum_{j=1}^{i-1} A_{ij}x_j^{(k+1)} - \sum_{j=i+1}^n A_{ij}x_j^{(k)} }{A_{ii}}, \quad i=1,2,\dots,n.
+    x_{i}^{k+1} = \frac{b_i - \sum_{j=1}^{i-1} A_{ij}x_j^{k+1} - \sum_{j=i+1}^n A_{ij}x_j^{k} }{A_{ii}}, \quad i=1,2,\dots,n.
 \end{equation}
-Possiamo risolvere queste equazioni una dopo l'altra per $i=1,2,\dots,n$ (in quest'ordine!) per calcolare tutti gli elementi di $\x^{(k+1)}$. Questo corrisponde a risolvere il sistema lineare $M\x^{(k+1)} = \b + N\x^{(k)}$ per sostituzione in avanti; il sistema è triangolare inferiore, quindi non ci stupisce che questo sia possibile!
+Possiamo risolvere queste equazioni una dopo l'altra per $i=1,2,\dots,n$ (in quest'ordine!) per calcolare tutti gli elementi di $\x_{k+1}$. Questo corrisponde a risolvere il sistema lineare $M\x_{k+1} = \b + N\x_{k}$ per sostituzione in avanti; il sistema è triangolare inferiore, quindi non ci stupisce che questo sia possibile!
 
-La~\eqref{GS} differisce dalla corrispondente formula per il metodo di Jacobi solo per il fatto che abbiamo $x_j^{(k+1)}$ anziché $x_j^{(k)}$ nella prima sommatoria. Questo corrisponde ad usare immediatamente gli elementi più nuovi $x_j^{(k+1)}$ appena li abbiamo calcolati, invece di aspettare l'iterazione successiva del metodo. Intuitivamente, questo metodo fornisce un'approssimazione migliore della soluzione, perché usiamo approssimazioni più accurate ad ogni passo. Questa intuizione non sempre corrisponde a realtà: esistono matrici per cui il metodo di Jacobi converge più velocemente di quello di Gauss--Seidel. (Lo vedremo in laboratorio.)
+La~\eqref{GS} differisce dalla corrispondente formula per il metodo di Jacobi solo per il fatto che abbiamo $x_j^{k+1}$ anziché $x_j^{k}$ nella prima sommatoria. Questo corrisponde ad usare immediatamente gli elementi più nuovi $x_j^{k+1}$ appena li abbiamo calcolati, invece di aspettare l'iterazione successiva del metodo. Intuitivamente, questo metodo fornisce un'approssimazione migliore della soluzione, perché usiamo approssimazioni più accurate ad ogni passo. Questa intuizione non sempre corrisponde a realtà: esistono matrici per cui il metodo di Jacobi converge più velocemente di quello di Gauss--Seidel. (Lo vedremo in laboratorio.)
 
-Un'osservazione interessante è che il metodo di Gauss--Seidel può essere implementato in Matlab usando \emph{una sola} variabile (vettore) $\x$ che contiene ad ogni passo le approssimazioni più recenti degli elementi di $\x$; ad ogni passo $i=1,2,\dots,n$ rimpiazziamo un elemento $x_i^{(k)}$ con $x_i^{(k+1)}$:
+Un'osservazione interessante è che il metodo di Gauss--Seidel può essere implementato in Matlab usando \emph{una sola} variabile (vettore) $\x$ che contiene ad ogni passo le approssimazioni più recenti degli elementi di $\x$; ad ogni passo $i=1,2,\dots,n$ rimpiazziamo un elemento $x_i^{k}$ con $x_i^{k+1}$:
 \[
-\x^{(k)} = \begin{bmatrix}
-    x^{(k)}_1\\ 
-    x^{(k)}_2\\ 
+\x_{k} = \begin{bmatrix}
+    x^{k}_1\\ 
+    x^{k}_2\\ 
     \vdots \\
-    x^{(k)}_{n-1}\\ 
-    x^{(k)}_n\\ 
+    x^{k}_{n-1}\\ 
+    x^{k}_n\\ 
 \end{bmatrix} \stackrel{i=1}{\to}
 \begin{bmatrix}
-    x^{(k+1)}_1\\ 
-    x^{(k)}_2\\ 
+    x^{k+1}_1\\ 
+    x^{k}_2\\ 
     \vdots \\
-    x^{(k)}_{n-1}\\ 
-    x^{(k)}_n\\ 
+    x^{k}_{n-1}\\ 
+    x^{k}_n\\ 
 \end{bmatrix} \stackrel{i=2}{\to}
 \begin{bmatrix}
-    x^{(k+1)}_1\\ 
-    x^{(k+1)}_2\\ 
+    x^{k+1}_1\\ 
+    x^{k+1}_2\\ 
     \vdots \\
-    x^{(k)}_{n-1}\\ 
-    x^{(k)}_n\\ 
+    x^{k}_{n-1}\\ 
+    x^{k}_n\\ 
 \end{bmatrix} \stackrel{i=3}{\to}
 \dots
 \stackrel{i=n-1}{\to}
 \begin{bmatrix}
-    x^{(k+1)}_1\\ 
-    x^{(k)}_2\\ 
-    x^{(k)}_3\\ 
+    x^{k+1}_1\\ 
+    x^{k}_2\\ 
+    x^{k}_3\\ 
     \vdots \\
-    x^{(k+1)}_{n-1}\\ 
-    x^{(k)}_n\\ 
+    x^{k+1}_{n-1}\\ 
+    x^{k}_n\\ 
 \end{bmatrix} \stackrel{i=n}{\to}
 \begin{bmatrix}
-    x^{(k+1)}_1\\ 
-    x^{(k)}_2\\ 
-    x^{(k)}_3\\ 
+    x^{k+1}_1\\ 
+    x^{k}_2\\ 
+    x^{k}_3\\ 
     \vdots \\
-    x^{(k+1)}_{n-1}\\ 
-    x^{(k+1)}_n\\ 
-\end{bmatrix} = \x^{(k+1)}.
+    x^{k+1}_{n-1}\\ 
+    x^{k+1}_n\\ 
+\end{bmatrix} = \x_{k+1}.
 \]
 Lavorando in questo modo, in ogni passo abbiamo a disposizione tutti gli elementi che ci servono per calcolare l'elemento successivo.
 
-Lo stesso trucco non funziona per il metodo di Jacobi: non possiamo cancellare $x_1^{(k)}$ rimpiazzandolo con $x_1^{(k+1)}$, perché quell'elemento ci serve anche successivamente quando calcoliamo $x_2^{(k+1)}, \dots, x_n^{(k+1)}$.
+Lo stesso trucco non funziona per il metodo di Jacobi: non possiamo cancellare $x_1^{k}$ rimpiazzandolo con $x_1^{k+1}$, perché quell'elemento ci serve anche successivamente quando calcoliamo $x_2^{k+1}, \dots, x_n^{k+1}$.
 
-\paragraph{Convergenza dei metodi iterativi} Dimostriamo ora dei risultati che ci dicono quando un metodo iterativo converge. Partiamo introducendo una definizione. Diciamo che il metodo iterativo è \emph{convergente} se \emph{per ogni scelta} del punto iniziale $\x^{(0)}\in\mathbb{C}^n$ la successione generata dal metodo converge alla soluzione $\x$ del sistema lineare.
+\paragraph{Convergenza dei metodi iterativi} Dimostriamo ora dei risultati che ci dicono quando un metodo iterativo converge. Partiamo introducendo una definizione. Diciamo che il metodo iterativo è \emph{convergente} se \emph{per ogni scelta} del punto iniziale $\x_{0}\in\mathbb{C}^n$ la successione generata dal metodo converge alla soluzione $\x$ del sistema lineare.
 
-Per studiare la convergenza, definiamo $\e^{(k)} = \x^{(k)} - \x$ l'errore (assoluto) al passo $k$. Usando la~\eqref{solsistema} e la~\eqref{iterlin} abbiamo per ogni $k=1,2,\dots$
+Per studiare la convergenza, definiamo $\e_{k} = \x_{k} - \x$ l'errore (assoluto) al passo $k$. Usando la~\eqref{solsistema} e la~\eqref{iterlin} abbiamo per ogni $k=1,2,\dots$
 \begin{equation} \label{ekiter}
-    \e^{(k+1)} = \x^{(k+1)} - \x = M^{-1}(N\x^{(k)} + \b) - M^{-1}(N\x + \b) = M^{-1}(N\x^{(k)}-N \x) = M^{-1}N \e^{(k)}.    
+    \e_{k+1} = \x_{k+1} - \x = M^{-1}(N\x_{k} + \b) - M^{-1}(N\x + \b) = M^{-1}(N\x_k-N \x) = M^{-1}N \e_k.    
 \end{equation}
 Definiamo la \emph{matrice di iterazione} del metodo come $H = M^{-1}N$.
 
-\begin{theorem}
+\begin{theorem} \label{thm:convergenza metodi iterativi per sis lineari}
 Il metodo iterativo~\eqref{iterlin} è convergente se e solo se $\rho(H) < 1$.
 \end{theorem}
 \begin{proof}
@@ -4302,10 +4302,10 @@ In questo corso dimostriamo il teorema solo nel caso particolare in cui $H$ è d
 
 Usando ripetutamente la~\eqref{ekiter} si ha
 \begin{align*}
-  \e^{(1)} &= H \e^{(0)},\\
-  \e^{(2)} &= H \e^{(1)} = H^2 \e^{(0)},\\
+  \e_{1} &= H \e_{0},\\
+  \e_{2} &= H \e_{1} = H^2 \e_{0},\\
   \vdots\\
-  \e^{(k)} &= H^k \e^{(0)}.
+  \e_{k} &= H^k \e_{0}.
 \end{align*}
 Supponiamo che la matrice $H$ sia diagonalizzabile, cioè che esistano una matrice $V$ invertibile e $D$ diagonale tali che $H = VDV^{-1}$; sappiamo dall'algebra lineare che gli elementi diagonali di $D$ sono proprio gli autovalori di $H$. Possiamo scrivere
 \[
@@ -4313,18 +4313,20 @@ H^k = \underbrace{(VDV^{-1})(VDV^{-1}) \dots (VDV^{-1})}_{\text{$k$ volte}} = VD
 \]
 semplificando le coppie $V^{-1}V=I$ che compaiono. Se $\rho(H) < 1$, allora $\abs{D_{ii}} < 1$ per ogni $i=1,2,\dots,n$, e quindi $\lim_{k\to\infty} D^k = 0$. Allora anche
 \[
-\lim_{k\to\infty} \mathbf{e}^{(k)} = \lim H^k \mathbf{e}^{(0)} = \lim VD^k V^{-1} \mathbf{e}^{(0)} = 0.
+\lim_{k\to\infty} \mathbf{e}_{k} = \lim H^k \mathbf{e}_{0} = \lim VD^k V^{-1} \mathbf{e}_{0} = 0.
 \]
-Questo conclude (con l'ipotesi aggiuntiva che $H$ sia diagonalizzabile) la dimostrazione che se $\rho(H)<1$ allora il metodo è convergente. Visto che questo è un ``se e solo se'', vogliamo però dimostrare anche l'implicazione opposta: se $\rho(H)\geq 1$, allora il metodo non converge (per ogni scelta del punto iniziale $\x^{(0)}$). Per fare questo, ci basta dimostrare che se $H$ ha un autovalore e un autovettore $H\mathbf{v} = \mathbf{v} \lambda$, con $\abs{\lambda} \geq 1$, allora esiste \emph{almeno una} scelta di $\x^{(0)}$ per cui l'errore $\e^{(k)}$ non converge a zero. Prendiamo $\x^{(0)} = \x + \mathbf{v}$. Allora abbiamo $\e^{(0)} = \x^{(0)} - \x = \mathbf{v}$, e 
-\begin{align*} \label{nonconverge}
-    \e^{(1)} &= He^{(0)} = H\mathbf{v} = \mathbf{v}\lambda,\\
-    \e^{(2)} &= He^{(1)} = H\mathbf{v}\lambda = \mathbf{v}\lambda^2,\\
-    \vdots\\
-    \e^{(k)} &= H e^{(k-1)} = \mathbf{v} \lambda^k.
-\end{align*}
-(Ogni volta che facciamo un prodotto $H\mathbf{v}$ otteniamo il vettore $\mathbf{v}\lambda$.)
+Questo conclude (con l'ipotesi aggiuntiva che $H$ sia diagonalizzabile) la dimostrazione che se $\rho(H)<1$ allora il metodo è convergente. 
 
-Se $\abs{\lambda} \geq 1$ (e $\mathbf{v}\neq 0$, visto  che $\mathbf{v}$ è un autovettore), allora la quantità $\mathbf{v} \lambda^k$ non converge a zero, che era quello che volevamo dimostrare.
+Visto che questo è un ``se e solo se'', vogliamo però dimostrare anche l'implicazione opposta: se $\rho(H)\geq 1$, allora esiste \emph{almeno una scelta di $\x_0$} tale che il metodo non converge. (Difatti, notiamo che la negazione di ``converge per ogni scelta di $\x_0$'' è ``esiste almeno una scelta di $\x_0$ tale che non converge''.) Per fare questo, partiamo supponendo che $H$ abbia un autovalore e un autovettore $H\mathbf{v} = \lambda\mathbf{v} $ tali che $\abs{\lambda} \geq 1$. Prendiamo $\x_0 = \x + \mathbf{v}$. Allora abbiamo $\e_0 = \x_0 - \x = \mathbf{v}$, e 
+\begin{align*} \label{nonconverge}
+    \e_1 &= He_0 = H\mathbf{v} = \lambda\mathbf{v},\\
+    \e_{2} &= He_1 = H\lambda \mathbf{v} = \lambda^2\mathbf{v},\\
+    \vdots\\
+    \e_k &= H e_{k-1} = \lambda^k\mathbf{v}.
+\end{align*}
+(Ogni volta che facciamo un prodotto $H\mathbf{v}$ otteniamo il vettore $\lambda\mathbf{v}$, e possiamo spostare liberamente lo scalare $\lambda$ all'interno di un prodotto.)
+
+Poiché $\abs{\lambda} \geq 1$ (e $\mathbf{v}\neq 0$, visto  che $\mathbf{v}$ è un autovettore), la quantità $\mathbf{v} \lambda^k$ non converge a zero, che era quello che volevamo dimostrare.
 \end{proof}
 Visto che $\rho(H) \leq \norm{H}_p$ per ogni norma matriciale indotta, abbiamo anche il seguente risultato.
 \begin{corollary}
@@ -4334,17 +4336,17 @@ Attenzione: questo risultato \emph{non} è un ``se e solo se'': se $\norm{H}_p \
 
 È possibile dimostrare anche che per ogni norma vettoriale vale
 \[
-\lim_{k\to\infty} \frac{\norm{\e^{(k+1)}}}{\norm{\e^{(k)}}} \leq \rho(H),
+\lim_{k\to\infty} \frac{\norm{\e_{k+1}}}{\norm{\e_k}} \leq \rho(H),
 \]
-con uguaglianza per quasi tutti i vettori di partenza $\x^{(0)}$. Pertanto il metodo converge linearmente. La convergenza è tanto più veloce (pendenza della retta in scala logaritmica più vicina a $-\infty$) quanto più $\rho(H)$ è piccolo.
+con uguaglianza per quasi tutti i vettori di partenza $\x_0$. Pertanto il metodo converge linearmente. La convergenza è tanto più veloce (pendenza della retta in scala logaritmica più vicina a $-\infty$) quanto più $\rho(H)$ è piccolo.
 
 \paragraph{Criteri di arresto per metodi iterativi per sistemi lineari}
 Abbiamo due scelte naturali come criteri di arresto per il metodo:
 \begin{enumerate}
-    \item Ci fermiamo quando $\norm{\x^{(k)} - \x^{(k+1)}} \leq \varepsilon$, per una certa norma e un valore $\varepsilon > 0$ fissato.
-    \item Ci fermiamo quando $\norm{A \x^{(k+1)} - \b} \leq \varepsilon$.
+    \item Ci fermiamo quando $\norm{\x_{k+1} - \x_k} \leq \varepsilon$, per una certa norma e un valore $\varepsilon > 0$ fissato.
+    \item Ci fermiamo quando $\norm{A \x_{k+1} - \b} \leq \varepsilon$.
 \end{enumerate}
-Il primo criterio è facile da implementare, ma (esattamente come abbiamo visto per il metodo del punto fisso nel caso scalare), quando la convergenza è lenta, $\norm{\x^{(k)} - \x^{(k+1)}}$ può essere molto più piccolo di $\norm{\x^{(k+1)} - \x}$, quindi rischiamo di sottostimare l'errore.
+Il primo criterio è facile da implementare, ma (esattamente come abbiamo visto per il metodo del punto fisso nel caso scalare), quando la convergenza è lenta, $\norm{\x_{k+1} - \x_k}$ può essere molto più piccolo di $\norm{\x_{k+1} - \x}$, quindi rischiamo di sottostimare l'errore.
 
 \paragraph{Relazione tra errore e residuo (*)}  Se $\x$ è la soluzione esatta del sistema lineare $A\x = \b$, allora chiaramente $\norm{A\x-\b} = 0$. Ma se per un vettore $\tilde{\x} \in \mathbb{C}^n$ il \emph{residuo} $\mathbf{r} = A\tilde{\x}-\b$ è piccolo, questo implica che $\tilde{\x}$ e $\x$ sono vicini? Vediamo un risultato quantitativo che dice cosa succede.
 
@@ -4357,26 +4359,26 @@ Siano $A \in \mathbb{C}^{n\times n}$, $\b\in\mathbb{C}^n$. Sia $\x$ la soluzione
 \begin{proof}
 Abbiamo $A\widetilde{\x} = \b + \mathbf{r}$. Allora, $\widetilde{\x}$ è la soluzione del sistema lineare $A\widetilde{\x} = \widetilde{\b}$, in cui abbiamo rimpiazzato il termine noto $\b$ con $\widetilde{\b} = \b + \mathbf{r}$. Pertanto possiamo applicare la disuguaglianza~\eqref{conditionbound}, che ci dà immediatamente la tesi.
 \end{proof}
-Questo risultato non si applica solo all'iterata $\x^{(k+1)}$ prodotta da un metodo iterativo, ma a una qualunque soluzione approssimata di un sistema lineare, non importa come l'abbiamo ottenuta. È interessante perché ci permette di ottenere una stima esplicita sull'errore relativo nella $\widetilde{\x}$ calcolata, sulla base di quantità calcolabili al computer.
+Questo risultato non si applica solo all'iterata $\x_{k+1}$ prodotta da un metodo iterativo, ma a una qualunque soluzione approssimata di un sistema lineare, non importa come l'abbiamo ottenuta. È interessante perché ci permette di ottenere una stima esplicita sull'errore relativo nella $\widetilde{\x}$ calcolata, sulla base di quantità calcolabili al computer.
 
 \paragraph{Convergenza di Jacobi e Gauss--Seidel per matrici $A$ dominanti diagonali}
 \begin{theorem}
 Se $A$ è dominante diagonale, i metodi di Jacobi e Gauss--Seidel sono applicabili e convergenti.
 \end{theorem}
 \begin{proof}
-Innanzitutto notiamo che i metodi sono applicabili; difatti $A_{ii} \neq 0$:
+Innanzitutto notiamo che i due metodi sono applicabili, perché $A_{ii} \neq 0$:
 \[
 \abs{A_{ii}} > \sum_{\substack{j=1\\j\neq i}}^n \abs{A_{ij}} \geq 0, \quad i=1,2,\dots,n.
 \]
-Vogliamo dimostrare che $\rho(H)<1$, in modo da avere la convergenza. Scriviamo il polinomio caratteristico
+Vogliamo dimostrare che $\rho(H)<1$, da cui segue la convergenza per il Teorema~\ref{thm:convergenza metodi iterativi per sis lineari}. Per farlo, fissiamo un $\lambda$ con $\abs{\lambda}\geq 1$, e mostriamo che \emph{non} è autovalore di $H$. Ricordiamo che un numero complesso $\lambda$ è autovalore di $H$ se e solo se è uno zero del polinomio caratteristico $\det(\lambda I-H)$; vogliamo quindi mostrare che è diverso da zero
 \[
-\det (H - \lambda I) = \det (M^{-1}(N-\lambda M)) = \det M^{-1} \det (N-\lambda M).
+\det (\lambda I-H) = \det (M^{-1}(\lambda M-N)) = \det M^{-1} \det (\lambda M-N).
 \]
-Poiché $\det M^{-1} \neq 0$, il polinomio caratteristico si annulla solo quando $\det (N-\lambda M) = 0$, cioè $N-\lambda M$ è singolare. Quindi ci basta mostrare che $N-\lambda M$ è invertibile quando $\abs{\lambda} \geq 1$.
+Sicuramente $\det M^{-1} \neq 0$, perché $M^{-1}$ è invertibile; quindi ci basta mostrare che $B = \lambda M-N$ è invertibile quando $\abs{\lambda} \geq 1$. 
 
-La matrice $N-\lambda M$ ha elementi
+La matrice $B$ ha elementi uguali a quelli di $A$, solo che gli elementi che corrispondono a $M$ sono moltiplicati per $\lambda$:
 \[
-N-\lambda M = -
+B = 
 \begin{bmatrix}
     \lambda A_{11} & A_{12} & \dots & A_{1n}\\
     A_{21} & \lambda A_{22} & \dots & A_{2n}\\
@@ -4384,9 +4386,9 @@ N-\lambda M = -
     A_{n1} & A_{n2} & \dots & \lambda A_{nn}
 \end{bmatrix}
 \]
-nel caso del metodo di Jacobi (rispetto a $-A$, la diagonale è moltiplicata per $\lambda$), e 
+nel caso del metodo di Jacobi, e 
 \[
-N-\lambda M = -
+B = 
 \begin{bmatrix}
     \lambda A_{11} & A_{12} & \dots & A_{1n}\\
     \lambda A_{21} & \lambda A_{22} & \dots & A_{2n}\\
@@ -4394,11 +4396,10 @@ N-\lambda M = -
     \lambda A_{n1} & \lambda A_{n2} & \dots & \lambda A_{nn}
 \end{bmatrix}
 \]
-nel caso del metodo di Gauss--Seidel (la parte triangolare inferiore è moltiplicata per $\lambda$). In entrambi i casi, questa matrice è predominante diagonale: difatti, la predominanza diagonale di $A$ assicura che
+nel caso del metodo di Gauss--Seidel. In entrambi i casi, poiché $A$ è predominante diagonale, anche $B$ lo è: difatti, i fattori $\abs{\lambda} \geq 1$ che abbiamo aggiunto rafforzano le disuguaglianze di predominanza diagonale:
 \[
-\abs{\lambda A_{ii}} = \abs{\lambda}\abs{ A_{ii}} > \sum_{j\neq i} \abs{\lambda} \abs{A_{ij}}
+\abs{B_{ii}} = \abs{\lambda}\abs{ A_{ii}} > \sum_{j\neq i} \abs{\lambda} \abs{A_{ij}} \geq \sum_{j\neq i} \abs{B_{ij}}.
 \]
-e il membro di destra (quando $\abs{\lambda} \geq 1$) è più grande del termine corrispondente agli elementi fuori dalla diagonale di $N-\lambda M$.
 \end{proof}
 
 
@@ -4421,12 +4422,19 @@ Questo è un sistema (\emph{non} lineare) di due equazioni in due incognite; una
 
 Un sistema di questo tipo è un problema molto più complicato che non un sistema lineare; tanto per cominciare, in generale si possono avere zero soluzioni, una, più di una, o anche infinite, e non c'è un criterio generale per capire quando questi casi si verificano.
 
- Non c'è un modo facile di estendere a sistemi di più equazioni il metodo di bisezione, più che altro perché non abbiamo un analogo facile del teorema di Weierstrass in più dimensioni: anche se $F(\mathbf{a})$ ha tutte le componenti $<0$ e $F(\mathbf{b})$ ha tutte le componenti $>0$, non è detto che ci sia una soluzione simultanea di tutte le equazioni né nella retta che congiunge $(a_1,a_2)$ e $(b_1,b_2)$ né nel ``rettangolo'' che li comprende. I metodi di punto fisso invece si riescono a generalizzare facilmente, come abbiamo già visto: possiamo calcolare la successione $\x_{k+1} = \Phi(\x_k)$ anche per una funzione in più variabili $\Phi: \mathbb{R}^n \to \mathbb{R}^n$. In particolare ci concentriamo su un metodo del punto fisso particolarmente efficiente, il metodo di Newton.
+Quali dei metodi che abbiamo visto per risolvere equazioni non lineari si possono estendere a sistemi? Non c'è un modo facile di generalizzare il metodo di bisezione, più che altro perché non abbiamo un analogo facile del teorema di Weierstrass in più dimensioni: anche se $F(\mathbf{a})$ ha tutte le componenti negative e $F(\mathbf{b})$ ha tutte le componenti positive, non è detto che ci sia una soluzione simultanea di tutte le equazioni né nella retta che congiunge $(a_1,\dots,a_n)$ e $(b_1,\dots,b_n)$ né nel ``rettangolo'' che li ha per vertici. I metodi di punto fisso invece si riescono a generalizzare anche a più variabili, come abbiamo già visto per i sistemi lineari: data una funzione in più variabili $\Phi: \mathbb{R}^n \to \mathbb{R}^n$, possiamo calcolare la successione 
+\[
+\begin{cases}
+    \x_0 \in \mathbb{R}^n \text{ dato},\\
+    \x_{k+1} = \Phi(\x_k), \quad k=0,1,2,\dots
+\end{cases}
+\]
+In particolare ci concentriamo su un metodo del punto fisso particolarmente efficiente, il metodo di Newton.
 
 \paragraph{Metodo di Newton multivariato}
-Possiamo definire, generalizzando la derivata prima di una funzione, la \emph{matrice Jacobiana}
+Per generalizzare la derivata prima di una funzione, definiamo la \emph{matrice Jacobiana}
 \[
-J_F(\x) = 
+J_{F,\x} = 
 \begin{bmatrix}
     \frac{\partial F_1}{\partial x_1}(x) & \frac{\partial F_1}{\partial x_2}(x) & \dots & \frac{\partial F_1}{\partial x_n}(x)\\
     \frac{\partial F_2}{\partial x_1}(x) & \frac{\partial F_2}{\partial x_2}(x) & \dots & \frac{\partial F_2}{\partial x_n}(x)\\
@@ -4434,60 +4442,63 @@ J_F(\x) =
     \frac{\partial F_n}{\partial x_1}(x) & \frac{\partial F_n}{\partial x_2}(x) & \dots & \frac{\partial F_n}{\partial x_n}(x)\\
 \end{bmatrix} \in \mathbb{R}^{n\times n}
 \]
-Per evitare di confondere $J_F$ con la sua trasposta, possiamo usare questa tecnica mnemonica per ricordarci la posizione degli indici: le diverse componenti di $F(\x)$ sono elementi di un vettore colonna, e anche nello Jacobiano vediamo che le diverse componenti di ogni derivata parziale stanno nella stessa colonna. 
+Per evitare di confondere $J_{F,\x}$ con la sua trasposta, possiamo usare questa tecnica mnemonica per ricordarci la posizione degli indici: le diverse componenti di $F(\x)$ sono elementi di un vettore colonna, e anche nello Jacobiano vediamo che le diverse componenti di ogni derivata parziale stanno nella stessa colonna. 
 
 Per esempio per la~\eqref{esempiosistemanonlin} abbiamo
 \[
-J_F(\x) = \begin{bmatrix}
+J_{F,\x} = \begin{bmatrix}
     2 & -\sin(x_2)\\
     \cos(x_1) & 2
 \end{bmatrix}.
 \]
 Per funzioni sufficientemente regolari vale una generalizzazione dello sviluppo di Taylor:
 \begin{equation} \label{taylormulti}
-    F(\x+\mathbf{h}) = F(\x) + J_F(\x) \mathbf{h} + \mathcal{O}(\norm{\mathbf{h}}^2),
+    F(\tilde{\x}) = F(\x) + J_{F,\x} (\tilde{\x}-\x) + \mathcal{O}(\norm{\tilde{\x}-\x}^2),
 \end{equation}
-con $\x,\mathbf{h} \in\mathbb{R}^n$, e un termine di resto che abbiamo indicato con $\mathcal{O}(\norm{\mathbf{h}}^2)$ e che va a zero ogni volta che il vettore $\mathbf{h}$ tende a zero. Notiamo in particolare che nel membro di destra compare un prodotto matrice-vettore $J_F(\x) \mathbf{h}$. Ragionando come nel metodo di Newton in una sola variabile, possiamo trascurare il termine di resto $\mathcal{O}(\norm{\mathbf{h}}^2)$ e cercare una nuova approssimazione $\x_{k+1} = \x_k+\mathbf{h}$ imponendo che
+con $\x,\tilde{\x} \in\mathbb{R}^n$, e un termine di resto che abbiamo indicato con $\mathcal{O}(\norm{\mathbf{h}}^2)$ e che va a zero ogni volta che il vettore $\mathbf{h}$ tende a zero. Notiamo in particolare che il termine $J_{F,\x} \mathbf{h}$ è un prodotto matrice-vettore. Ragionando come nel metodo di Newton in una sola variabile, possiamo cercare una nuova approssimazione $\x_{k+1}$ imponendo che si annulli lo sviluppo di Taylor in $\x_k$ troncato eliminando il termine di resto $\mathcal{O}(\norm{\tilde{\x}-\x}^2)$:
 \[
-    \mathbf{0} = F(\x_k+\mathbf{h}) = F(\x_k) + J_F(\x_k) \mathbf{h}.
+    \mathbf{0} = F(\x_{k+1}) = F(\x_k) + J_{F,\x_k} (\x_{k+1}-\x_k).
 \]
-Questo produce il metodo
-\[
+Mettiamo in evidenza $\x_{k+1}$, ricordando che $J_{F,\x_k}$ è una matrice e quindi dobbiamo usare la sua inversa; questo produce il metodo
+\begin{equation} \label{Newton multivariato}
 \begin{cases}
-\x^{(0)} \in \mathbb{R}^n & \text{assegnato}\\
-\x^{(k+1)} = \x^{(k)} - \left(J_F(\x^{(k)})\right)^{-1} F(\x^{(k)}), & k=0,1,2,\dots.
-\end{cases}
-\]
-Si possono dimostrare (noi qui non lo facciamo) risultati analoghi a quelli del caso scalare: su funzioni sufficientemente regolari, il metodo converge a patto di prendere $\x^{(0)}$ sufficientemente vicino a una soluzione $\x$, e la convergenza è quadratica se la matrice $J_F(\x)$ è invertibile. 
+\x_0 \in \mathbb{R}^n & \text{assegnato}\\
+\x_{k+1} = \x_k - \left(J_{F,\x_k}\right)^{-1} F(\x_k), & k=0,1,2,\dots.
+\end{cases}    
+\end{equation}
+Si può dimostrare (noi qui non lo facciamo) un teorema di convergenza locale analogo a quello del caso scalare.
+\begin{theorem}
+    Sia $F: D \subseteq \mathbb{R}^n \to \mathbb{R}^n$ di classe $C^2$, e sia $\boldsymbol{\alpha} \in D$ tale che $F(\boldsymbol{\alpha}) = \mathbf{0}$. Se $J_{F,\boldsymbol{\alpha}}$ è invertibile, allora esiste un intorno $U$ di $\boldsymbol{\alpha}$ tale che il metodo di Newton multivariato~\eqref{Newton multivariato} è convergente per ogni $\x_0 \in U$; la convergenza è almeno quadratica.
+\end{theorem}
 
-Ad ogni passo, dobbiamo risolvere un sistema lineare con matrice $J_F(\x^{(k)})$. Nella pratica, possiamo evitare di calcolare esplicitamente la matrice inversa: calcoliamo la matrice $J_F(\x^{(k)})$, e poi risolviamo il sistema lineare
+Ad ogni passo, dobbiamo risolvere un sistema lineare con matrice $J_{F,\x_k}$. Nella pratica, possiamo evitare di calcolare esplicitamente la matrice inversa: calcoliamo la matrice $J_{F,\x_k}$, e poi risolviamo il sistema lineare
 \[
-    J_F(\x^{(k)}) \mathbf{h} = F(\x^{(k)}), \quad \mathbf{h} = \x^{(k)} - \x^{(k+1)}
+    J_{F,\x_k} \mathbf{h} = -F(\x_k), \quad \mathbf{h} = \x_{k+1} - \x_k
 \]
 con una fattorizzazione LU o altri metodi. Abbiamo visto, difatti, che quando dobbiamo effettuare il calcolo $\x = A^{-1}\b$, calcolare esplicitamente l'inversa $A^{-1}$ non è una buona idea, visto che costa di più e ha proprietà di stabilità peggiori rispetto a risolvere il sistema lineare con la fattorizzazione LU.
 
 I passi del metodo di Newton multivariato quindi sono, nell'ordine
 \begin{enumerate}
-    \item calcolare $F(\x^{(k)})$;
-    \item calcolare $J_F(\x^{(k)})$;
-    \item risolvere il sistema lineare $J_F(\x^{(k)}) \mathbf{h} = F(\x^{(k)})$ per trovare $\mathbf{h}$;
-    \item calcolare $\x^{(k+1)} = \x^{(k)} - \mathbf{h}$.
+    \item calcolare $\b = -F(\x_k)$;
+    \item calcolare $A = J_{F,\x_k}$;
+    \item risolvere il sistema lineare $A \mathbf{h} = \b$ per trovare $\mathbf{h} = \x_{k+1} - \x_k$;
+    \item calcolare $\x_{k+1} = \x_k + \mathbf{h}$.
 \end{enumerate}
-È impossibile dire qualcosa in generale su come si confrontano i costi dei vari passi senza sapere quanto costa calcolare $F$ e $J_F$. In molti casi, però, calcolare gli $n$ elementi di $F$ e gli $n^2$ elementi di $J_F$ costa in tutto $\mathcal{O}(n^2)$ operazioni aritmetiche. Se per risolvere il sistema lineare utilizziamo una fattorizzazione LU, il costo del terzo passo è invece $\mathcal{O}(n^3)$: quindi spesso questo passo risulta essere quello più costoso. Per questo, spesso vengono utilizzate varianti del metodo di Newton che cercano di ridurre il costo di questo passo. Una di esse è il metodo delle corde, in cui al posto della matrice $J_F(\x^{(k)})$ viene utilizzata una matrice fissata $A$, per esempio lo Jacobiano calcolato al primo passo $A = J_F(\x^{(0)})$. In questo modo, è possibile calcolare una volta sola la fattorizzazione LU della matrice $A$ (con il costo di $\mathcal{O}(n^3)$ da ``pagare'' una volta all'inizio del metodo), e poi riutilizzarla ad ogni passo per risolvere il sistema lineare (con il costo di $\mathcal{O}(n^2)$ per ogni passo).
+\paragraph{Costo computazionale del metodo di Newton multivariato} Come nel caso scalare, è impossibile dire qualcosa in generale su come si confrontano i costi dei vari passi senza sapere quanto costa calcolare $F$ e $J_{F,\x}$, che variano da problema a problema. In molti casi, però, calcolare gli $n$ elementi di $F$ e gli $n^2$ elementi di $J_{F,\x}$ costa in tutto $\mathcal{O}(n^2)$ operazioni aritmetiche. Se per risolvere il sistema lineare utilizziamo una fattorizzazione LU, il costo del terzo passo è invece $\mathcal{O}(n^3)$: quindi spesso questo passo risulta essere quello più costoso. Per questo, spesso vengono utilizzate varianti del metodo di Newton che cercano di ridurre il costo di questo passo. Una di esse è il metodo delle corde, in cui la matrice $A$ è fissata, anziché calcolata ad ogni passo come $A = J_{F,\x_k}$. Per esempio, possiamo utilizzare come $A$ lo Jacobiano calcolato al primo passo $A = J_{F,\x_0}$. In questo modo, possiamo calcolare una volta sola la fattorizzazione LU della matrice $A$ (con il costo di $\mathcal{O}(n^3)$ da ``pagare'' una volta all'inizio del metodo), e poi riutilizzarla ad ogni passo per risolvere il sistema lineare (con il costo di $\mathcal{O}(n^2)$ per ogni passo).
 
-\paragraph{Una strategia ibrida} Un altro metodo utilizzato abbastanza spesso cerca di combinare i benefici del metodo delle corde e di quello di Newton. L'idea è che la matrice $J_F$ viene ricalcolata solo in alcune iterazioni del metodo; in altre, viene riutilizzata la matrice calcolata ai passi precedenti.
+\paragraph{Una strategia ibrida} Una variante del metodo cerca di combinare i benefici del metodo delle corde e di quello di Newton. L'idea è che la matrice $J_{F,\x_k}$ viene ricalcolata solo in alcune iterazioni del metodo; in altre, viene riutilizzata la matrice calcolata ai passi precedenti.
 
 Nel dettaglio, per ogni $k=0,1,2,\dots$:
 \begin{enumerate}
-    \item Calcolo $F(\x^{(k)})$;
+    \item Calcolo $F(\x_k)$;
     \item Faccio una di queste due cose: \begin{enumerate}
-        \item valuto $A = J_F(\x^{(k)})$ e calcolo una sua fattorizzazione $PA = LU$; oppure
+        \item valuto $A = J_{F,\x_k}$ e calcolo una sua fattorizzazione $PA = LU$; oppure
         \item prendo le matrici $A,L,U,P$ calcolate in un passo precedente del metodo.
     \end{enumerate}
-    \item Utilizzo la fattorizzazione per risolvere il sistema lineare $ A \mathbf{h} = F(\x^{(k)})$;
-    \item Calcolo $\x^{(k+1)} = \x^{(k)} - \mathbf{h}$.
+    \item Utilizzo la fattorizzazione per risolvere il sistema lineare $ A \mathbf{h} = -F(\x_k)$;
+    \item Calcolo $\x_{k+1} = \x_k + \mathbf{h}$.
 \end{enumerate}
-Per esempio, posso fissare un intero $m>1$ e scegliere di fare il passo (2a) ogni $m$ passi: al passo $1$, $m+1$, $2m+1$, \dots.
+Per esempio, posso fissare un intero $m>1$ e scegliere di fare il ricalcolo al punto (2a) ogni $m$ passi: al passo $1$, $m+1$, $2m+1$, \dots.
 
 Con questa strategia, riduciamo il costo computazionale per passo: possiamo vedere che il costo è $\mathcal{O}(n^3)$ nei passi in cui ricalcoliamo lo Jacobiano, ma solo $\mathcal{O}(n^2)$ nei passi in cui riutilizziamo quello precedente.
 
@@ -4497,7 +4508,7 @@ La convergenza di questo metodo è quadratica, sotto le stesse condizioni del me
 \begin{figure}
     \begin{center}
         \begin{tikzpicture}
-        \begin{axis}[width=0.7\textwidth, ymode = log, xlabel={iterazione $k$}, ylabel={errore $\|\x^{(k)} - \x_*\|$}, legend style={at={(0.5,-0.15)},anchor=north}]
+        \begin{axis}[width=0.7\textwidth, ymode = log, xlabel={iterazione $k$}, ylabel={errore $\|\x_{k} - \boldsymbol{\alpha}\|$}, legend style={at={(0.5,-0.15)},anchor=north}]
             \addplot+[x=it, y=e] table{
                 it e
                 0   2.8284e-01
