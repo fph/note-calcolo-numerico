@@ -4455,11 +4455,11 @@ Per funzioni sufficientemente regolari vale una generalizzazione dello sviluppo 
 \begin{equation} \label{taylormulti}
     F(\tilde{\x}) = F(\x) + J_{F,\x} (\tilde{\x}-\x) + \mathcal{O}(\norm{\tilde{\x}-\x}^2),
 \end{equation}
-con $\x,\tilde{\x} \in\mathbb{R}^n$, e un termine di resto che abbiamo indicato con $\mathcal{O}(\norm{\mathbf{h}}^2)$ e che va a zero ogni volta che il vettore $\mathbf{h}$ tende a zero. Notiamo in particolare che il termine $J_{F,\x} \mathbf{h}$ è un prodotto matrice-vettore. Ragionando come nel metodo di Newton in una sola variabile, possiamo cercare una nuova approssimazione $\x_{k+1}$ imponendo che si annulli lo sviluppo di Taylor in $\x_k$ troncato eliminando il termine di resto $\mathcal{O}(\norm{\tilde{\x}-\x}^2)$:
+con $\x,\tilde{\x} \in\mathbb{R}^n$, e un termine di resto che abbiamo indicato con $\mathcal{O}(\norm{\mathbf{h}}^2)$ e che va a zero ogni volta che il vettore $\mathbf{h}$ tende a zero. Notiamo in particolare che il termine $J_{F,\x} \mathbf{h}$ è un prodotto matrice-vettore. Ragionando come nel metodo di Newton in una sola variabile, per trovare una nuova approssimazione $\x_{k+1}$, tronchiamo lo sviluppo di Taylor in $\x_k$ eliminando il termine di resto $\mathcal{O}(\norm{\tilde{\x}-\x}^2)$, e imponiamo che l'espressione che ne risulta si annulli in $\x_{k+1}$:
 \[
     \mathbf{0} = F(\x_{k+1}) = F(\x_k) + J_{F,\x_k} (\x_{k+1}-\x_k).
 \]
-Mettiamo in evidenza $\x_{k+1}$, ricordando che $J_{F,\x_k}$ è una matrice e quindi dobbiamo usare la sua inversa; questo produce il metodo
+Da questa uguaglianza possiamo calcolare $\x_{k+1}$, ricordando che $J_{F,\x_k}$ è una matrice e quindi dobbiamo usare la sua inversa. Il metodo risultante è
 \begin{equation} \label{Newton multivariato}
 \begin{cases}
 \x_0 \in \mathbb{R}^n & \text{assegnato}\\
@@ -4468,14 +4468,14 @@ Mettiamo in evidenza $\x_{k+1}$, ricordando che $J_{F,\x_k}$ è una matrice e qu
 \end{equation}
 Si può dimostrare (noi qui non lo facciamo) un teorema di convergenza locale analogo a quello del caso scalare.
 \begin{theorem}
-    Sia $F: D \subseteq \mathbb{R}^n \to \mathbb{R}^n$ di classe $C^2$, e sia $\boldsymbol{\alpha} \in D$ tale che $F(\boldsymbol{\alpha}) = \mathbf{0}$. Se $J_{F,\boldsymbol{\alpha}}$ è invertibile, allora esiste un intorno $U$ di $\boldsymbol{\alpha}$ tale che il metodo di Newton multivariato~\eqref{Newton multivariato} è convergente per ogni $\x_0 \in U$; la convergenza è almeno quadratica.
+    Sia $F: D \subseteq \mathbb{R}^n \to \mathbb{R}^n$ di classe $C^2$, e sia $\boldsymbol{\alpha}\in\mathbb{R}^n$ un punto interno a $D$ tale che $F(\boldsymbol{\alpha}) = \mathbf{0}$. Se $J_{F,\boldsymbol{\alpha}}$ è invertibile, allora esiste un intorno $U$ di $\boldsymbol{\alpha}$ tale che il metodo di Newton multivariato~\eqref{Newton multivariato} è convergente per ogni $\x_0 \in U$; la convergenza è almeno quadratica.
 \end{theorem}
 
-Ad ogni passo, dobbiamo risolvere un sistema lineare con matrice $J_{F,\x_k}$. Nella pratica, possiamo evitare di calcolare esplicitamente la matrice inversa: calcoliamo la matrice $J_{F,\x_k}$, e poi risolviamo il sistema lineare
+Nella pratica, possiamo evitare di calcolare esplicitamente la matrice inversa in~\eqref{Newton multivariato}: calcoliamo la matrice $J_{F,\x_k}$, e poi risolviamo il sistema lineare
 \[
     J_{F,\x_k} \mathbf{h} = -F(\x_k), \quad \mathbf{h} = \x_{k+1} - \x_k
 \]
-con una fattorizzazione LU o altri metodi. Abbiamo visto, difatti, che quando dobbiamo effettuare il calcolo $\x = A^{-1}\b$, calcolare esplicitamente l'inversa $A^{-1}$ non è una buona idea, visto che costa di più e ha proprietà di stabilità peggiori rispetto a risolvere il sistema lineare con la fattorizzazione LU.
+con una fattorizzazione LU o altri metodi. Abbiamo visto, difatti, che quando dobbiamo effettuare il calcolo $\mathbf{h} = A^{-1}\b$, calcolare esplicitamente l'inversa $A^{-1}$ non è una buona idea: costa di più e ha proprietà di stabilità peggiori rispetto a risolvere il sistema lineare con la fattorizzazione LU.
 
 I passi del metodo di Newton multivariato quindi sono, nell'ordine
 \begin{enumerate}
@@ -4484,7 +4484,9 @@ I passi del metodo di Newton multivariato quindi sono, nell'ordine
     \item risolvere il sistema lineare $A \mathbf{h} = \b$ per trovare $\mathbf{h} = \x_{k+1} - \x_k$;
     \item calcolare $\x_{k+1} = \x_k + \mathbf{h}$.
 \end{enumerate}
-\paragraph{Costo computazionale del metodo di Newton multivariato} Come nel caso scalare, è impossibile dire qualcosa in generale su come si confrontano i costi dei vari passi senza sapere quanto costa calcolare $F$ e $J_{F,\x}$, che variano da problema a problema. In molti casi, però, calcolare gli $n$ elementi di $F$ e gli $n^2$ elementi di $J_{F,\x}$ costa in tutto $\mathcal{O}(n^2)$ operazioni aritmetiche. Se per risolvere il sistema lineare utilizziamo una fattorizzazione LU, il costo del terzo passo è invece $\mathcal{O}(n^3)$: quindi spesso questo passo risulta essere quello più costoso. Per questo, spesso vengono utilizzate varianti del metodo di Newton che cercano di ridurre il costo di questo passo. Una di esse è il metodo delle corde, in cui la matrice $A$ è fissata, anziché calcolata ad ogni passo come $A = J_{F,\x_k}$. Per esempio, possiamo utilizzare come $A$ lo Jacobiano calcolato al primo passo $A = J_{F,\x_0}$. In questo modo, possiamo calcolare una volta sola la fattorizzazione LU della matrice $A$ (con il costo di $\mathcal{O}(n^3)$ da ``pagare'' una volta all'inizio del metodo), e poi riutilizzarla ad ogni passo per risolvere il sistema lineare (con il costo di $\mathcal{O}(n^2)$ per ogni passo).
+\paragraph{Costo computazionale del metodo di Newton multivariato} Come nel caso scalare, è impossibile dire qualcosa in generale su come si confrontano i costi dei vari passi senza sapere quanto costa calcolare $F$ e $J_{F,\x}$, che variano da problema a problema. In molti casi, però, calcolare gli $n$ elementi di $F$ e gli $n^2$ elementi di $J_{F,\x}$ costa in tutto $\mathcal{O}(n^2)$ operazioni aritmetiche. Se per risolvere il sistema lineare utilizziamo una fattorizzazione LU, il costo del terzo passo è invece $\mathcal{O}(n^3)$: quindi spesso questo passo risulta essere quello più costoso. Il quarto passo contiene solo $n$ addizioni. 
+
+Visto che la fattorizzazione LU è la parte più rilevante del costo, spesso vengono utilizzate varianti del metodo di Newton che cercano di ridurre il costo di questo passo. Una di esse è il metodo delle corde, in cui la matrice $A$ è fissata, anziché calcolata ad ogni passo come $A = J_{F,\x_k}$. Per esempio, possiamo utilizzare come $A$ lo Jacobiano calcolato al primo passo $A = J_{F,\x_0}$. In questo modo, possiamo calcolare una volta sola la fattorizzazione LU della matrice $A$ (con il costo di $\mathcal{O}(n^3)$ da ``pagare'' una volta all'inizio del metodo), e poi riutilizzarla ad ogni passo per risolvere il sistema lineare (con il costo di $\mathcal{O}(n^2)$ per ogni passo).
 
 \paragraph{Una strategia ibrida} Una variante del metodo cerca di combinare i benefici del metodo delle corde e di quello di Newton. L'idea è che la matrice $J_{F,\x_k}$ viene ricalcolata solo in alcune iterazioni del metodo; in altre, viene riutilizzata la matrice calcolata ai passi precedenti.
 
