@@ -4544,7 +4544,7 @@ A\x = \b, \quad A \in \mathbb{R}^{m\times n}, \, \b\in\mathbb{R}^m, \, \x\in\mat
 \]
 in cui $A$ non è quadrata, bensì alta e stretta ($m>n$).
 
-In un sistema di questo tipo, la soluzione spesso non esiste: abbiamo più equazioni che incognite, ed esse tipicamente non sono soddisfatte contemporaneamente. 
+In un sistema di questo tipo, la soluzione spesso non esiste: abbiamo più equazioni che incognite, ed le equazioni tipicamente non sono soddisfatte contemporaneamente. 
 
 \paragraph{Esempio} Consideriamo il sistema di tre equazioni
 \begin{equation} \label{esminquadrati}
@@ -4560,14 +4560,14 @@ In un sistema di questo tipo, la soluzione spesso non esiste: abbiamo più equaz
     2\\1\\1
 \end{bmatrix}.
 \end{equation}
-Visto che ho più equazioni che incognite, non è garantito che esista un vettore $\x$ che soddisfa tutte e tre le equazioni. Per esempio, il vettore che soddisfa le prime due equazioni è $\x_1 = \begin{bsmallmatrix}1.5\\0.5\end{bsmallmatrix}$, ma la terza equazione non è soddisfatta, e si ha $A\x_1 - \b = \begin{bsmallmatrix}0\\0\\-0.5\end{bsmallmatrix}$.
+Visto che ci sono più equazioni che incognite, non è garantito che esista un vettore $\x= \begin{bsmallmatrix}x_1\\x_2\end{bsmallmatrix}$ che soddisfa tutte e tre le equazioni. Per esempio, il vettore che soddisfa le prime due equazioni è $\x_1 = \begin{bsmallmatrix}1.5\\0.5\end{bsmallmatrix}$, ma la terza equazione non è soddisfatta, e si ha $A\x_1 - \b = \begin{bsmallmatrix}0\\0\\-0.5\end{bsmallmatrix}$.
 
 Similmente, se prendiamo il vettore $\x_2$ che soddisfa la seconda e la terza equazione, abbiamo $\x_2 = \begin{bsmallmatrix}2\\1\end{bsmallmatrix}$; questa volta la prima equazione non è soddisfatta e si ha $A\x_2 - \b = \begin{bsmallmatrix}1\\0\\0\end{bsmallmatrix}$.
 
-In un certo senso però $\x_1$ è ``meno sbagliato'' di $\x_2$, visto che $A\x_1$ è più vicino a $\b$ che non $A\x_2$: difatti $\norm{A\x_1-\b} = 0.5$, $\norm{A\x_2 - \b} = 1$, per tutte e tre le norme che abbiamo visto. Da questo punto di vista, ha senso chiedersi qual è il vettore $\x$ per cui $A\x$ è più vicino a $\b$.
+In un certo senso però possiamo affermare che $\x_1$ è ``meno sbagliato'' di $\x_2$, visto che $A\x_1$ è più vicino a $\b$ che non $A\x_2$: difatti $\norm{A\x_1-\b} = 0.5$, $\norm{A\x_2 - \b} = 1$, per tutte e tre le norme vettoriali che abbiamo visto. Quiindi, ha senso chiedersi qual è il vettore $\x$ per cui $A\x$ è più vicino a $\b$.
 
 \paragraph{Applicazioni}
-Sorprendentemente, questo problema di risolvere approssimativamente equazioni ha molte applicazioni nella vita reale. Spesso possiamo supporre che la relazione tra alcune variabili sia lineare (approssimativamente). Per esempio, possiamo aspettarci che il prezzo (di affitto o di vendita) di una casa dipenda da quanto è grande, in metri quadrati, e da quanto lontana è dal centro: quindi che vale una relazione del tipo
+Questo problema di risolvere equazioni approssimativamente ha molte applicazioni nella vita reale. Spesso possiamo supporre che la relazione tra alcune variabili sia lineare (approssimativamente). Per esempio, possiamo aspettarci che il prezzo (di affitto o di vendita) di una casa dipenda da quanto è grande, in metri quadrati, e da quanto lontana è dal centro: quindi che vale una relazione del tipo
 \begin{equation} \label{prezzocase}
     P \approx x_1 M + x_2 D    
 \end{equation}
@@ -4577,65 +4577,67 @@ Questo tipo di analisi è molto comune in statistica (dove è nota come \emph{re
 
 \paragraph{Interpretazione geometrica} Dall'algebra lineare, sappiamo che il vettore $A\x$ è una combinazione lineare delle colonne di $A$, e al variare del vettore $\x$ queste combinazioni lineari stanno tutte all'interno dell'immagine $\operatorname{Im} A$, che è un sottospazio di $\mathbb{R}^m$.
 \begin{center}
+\begin{tikzpicture}[scale=1.5]
+    \draw[thick, blue, opacity=0.5] (-1, 0, 0) -- (1.6, 0, 0) -- (1.6, 0, 1) -- (-1, 0, 1) -- cycle;
+    \node[left] at (-1, 0, 0.5) {$\operatorname{Im} A$};
 
-    
-    \begin{tikzpicture}[scale=1.5]
+    \draw[thick, ->, red] (0, 0, 0.5) -- (1, 1, 0.5) node[midway, left] {$\mathbf{b}$};
 
-    \draw[thick, blue, opacity=0.5] (-1, 0, 0) -- (1, 0, 0) -- (1, 0, 1) -- (-1, 0, 1) -- cycle;
-    
-    \node at (1.4, 0, 0.5) {Im A};
+    \fill (0, 0, 0.5) circle (0.8pt) node[left] {$O$};
 
-    \draw[thick, ->, red] (0, 0, 0.5) -- (1, 1, 1) node[midway, right] {$\mathbf{b}$};
+    % proiezione ortogonale di b su Im A
+    \draw[black] (1, 1, 0.5) -- (1, 0, 0.5);
+    \draw[black] (0.85, 0, 0.5) -- (0.85, 0.15, 0.5) -- (1, 0.15, 0.5); % angolo retto
+    \fill (1, 0, 0.5) circle (0.8pt) node[right] {$A \x$};
 \end{tikzpicture}
 \end{center}
+Dato un vettore $\b$ che non sta nel sottospazio $\operatorname{Im} A$, possiamo chiederci qual è il punto $A\x \in \operatorname{Im} A$ più vicino a $\b$. Questo punto sarà la proiezione di $\b$ sul piano $\operatorname{Im} A$, che abbiamo indicato con un punto nero in figura.
 
-\paragraph{Problema dei minimi quadrati} Possiamo quindi risolvere questo problema: di calcolare la combinazione lineare delle colonne di $A$, cioè il vettore $A\x$, che va più vicino al vettore $\b$:
+\paragraph{Problema dei minimi quadrati} Vogliamo quindi risolvere questo problema: calcolare la combinazione lineare delle colonne di $A$, cioè il vettore $A\x$, che va più vicino al vettore $\b$:
 \begin{equation} \label{minresiduo}
     \min_{\x\in\mathbb{R}^n} \norm{A\x-\b}.    
 \end{equation}
-In altre parole, stiamo cercando il vettore $\x$ che rende più piccola possibile la norma del \emph{residuo} $\mathbf{r}(\x) = A \x - \b$, cioè la differenza tra il termine di sinistra e quello di destra delle equazioni che stiamo considerando. Attenzione: in questo problema, anche quando lo calcoliamo nel punto di minimo $\x$, il residuo non vale $\mathbf{0}$, perché le equazioni non ammettono una soluzione comune!
+In altre parole, stiamo cercando il vettore $\x$ che rende più piccola possibile la norma del \emph{residuo} $\mathbf{r}_\x = A \x - \b$, cioè la differenza tra il termine di sinistra e quello di destra delle equazioni che stiamo considerando. Attenzione: in questo problema, anche quando lo calcoliamo nel punto di minimo $\x$, il residuo non vale $\mathbf{0}$, perché le equazioni non ammettono una soluzione comune!
 
-Vogliamo concentrarci sul risolvere il problema~\eqref{minresiduo} nel caso della norma-2; difatti, vedremo che in questo caso ha una soluzione particolarmente semplice; non succede altrettanto per le altre norme. Minimizzare la norma-2 di $\mathbf{r}(\x)$ equivale a minimizzare il suo quadrato $\sum r_i^2  = \mathbf{r}(\x)^T\mathbf{r}(\x)$, ovvero
+Vogliamo concentrarci sul risolvere il problema~\eqref{minresiduo} nel caso della norma-2; difatti, vedremo che in questo caso ha una soluzione particolarmente semplice; non succede altrettanto per le altre norme. Minimizzare la norma-2 di $\mathbf{r}_\x$ è equivalente a minimizzare il suo quadrato $\sum r_i^2  = \mathbf{r}_\x^T\mathbf{r}_\x$, ovvero
 \begin{equation} \label{minimiquadrati}
-    \min_{\x\in\mathbb{R}^n} \norm{\mathbf{r}(\x)}_2^2 = \min_{\x\in\mathbb{R}^n} \norm{A\x-\b}_2^2.
+    \min_{\x\in\mathbb{R}^n} \norm{\mathbf{r}_\x}_2^2 = \min_{\x\in\mathbb{R}^n} \norm{A\x-\b}_2^2.
 \end{equation}
-Il problema~\eqref{minimiquadrati} è detto \emph{problema dei minimi quadrati}, visto che se espandiamo $\norm{\mathbf{r}(\x)}_2^2 = \mathbf{r}(\x)^T\mathbf{r}(\x) = \sum r_i^2$ otteniamo la somma dei quadrati delle componenti di $\mathbf{r}(\x)$. Per esempio, nell'esempio~\eqref{esminquadrati} si ha la somma di quadrati
+Il problema~\eqref{minimiquadrati} è detto \emph{problema dei minimi quadrati}, appunto perché espandendo $\norm{\mathbf{r}_\x}_2^2 = \mathbf{r}_\x^T\mathbf{r}_\x = \sum r_i^2$ otteniamo la somma dei quadrati delle componenti di $\mathbf{r}_\x$. Per esempio, nell'esempio~\eqref{esminquadrati} si ha la somma di quadrati
 \[
 \min_{\x = \begin{bsmallmatrix}x_1\\x_2\end{bsmallmatrix} \in \mathbb{R}^2}\,\, (x_1 + x_2 - 2)^2 + (x_1 - x_2 - 1)^2 + (x_2 - 1)^2.
 \]
 
 \paragraph{Equazioni normali}  Dimostriamo il seguente risultato.
 \begin{theorem}
-Sia $\x\in\mathbb{R}^n$ un vettore tale che $A^T \mathbf{r}(\x) = A^T(A\x-\b) = \mathbf{0}$. Allora, $\x$ risolve il problema di minimo~\eqref{minimiquadrati}.
+Sia $\x\in\mathbb{R}^n$ un vettore tale che $A^T \mathbf{r}_\x = A^T(A\x-\b) = \mathbf{0}$. Allora, $\x$ risolve il problema di minimo~\eqref{minimiquadrati}.
 \end{theorem}
 \begin{proof}
 Prendiamo un qualunque vettore diverso da $\x$: possiamo scriverlo come $\x+\mathbf{z}$, con $\mathbf{z}\in\mathbb{R}^n, \mathbf{z} \neq \mathbf{0}$; il suo residuo vale
 \[
-\mathbf{r}(\x+\mathbf{z}) =  A\x+ A\mathbf{z}-\b = \underbrace{A\x-\b}_{=\mathbf{r}} + \underbrace{A\mathbf{z}}_{=\mathbf{s}} = \mathbf{r}+\mathbf{s}.
+\mathbf{r}_{\x+\mathbf{z}} =  A\x+ A\mathbf{z}-\b = \underbrace{A\x-\b}_{=\mathbf{r}_{\x}} + \underbrace{A\mathbf{z}}_{=\mathbf{s}} = \mathbf{r}_\x+\mathbf{s}.
 \]
-(Abbiamo usato la sola lettera $\mathbf{r}$ per indicare il residuo $\mathbf{r}(\x)$, per avere una notazione più semplice.)
-
-Vogliamo dimostrare che la norma di questo residuo è maggiore o uguale a quella di $\mathbf{r}$; questo ci permette di concludere che $\x$ è la soluzione del problema. Il quadrato di questa norma vale
+Vogliamo dimostrare che per ogni scelta di $\z$ la norma di questo residuo è maggiore o uguale a quella di $\mathbf{r}_\x$; questo ci permette di concludere che $\x$ è la soluzione del problema. Il quadrato di questa norma vale
 \[
-\norm{\mathbf{r}(\x+\mathbf{z})}_2^2 = (\mathbf{r}+\mathbf{s})^T(\mathbf{r}+\mathbf{s}) = \mathbf{s}^T \mathbf{s} + \mathbf{s}^T\mathbf{r} + \mathbf{r}^T \mathbf{s} + \mathbf{r}^T \mathbf{r}.
+\norm{\mathbf{r}_{\x+\mathbf{z}}}_2^2 = (\mathbf{r}_\x+\mathbf{s})^T(\mathbf{r}_\x+\mathbf{s}) = \mathbf{s}^T \mathbf{s} + \mathbf{s}^T\mathbf{r}_\x + \mathbf{r}_\x^T \mathbf{s} + \mathbf{r}_\x^T \mathbf{r}.
 \]
-Notiamo però che il prodotto scalare $\mathbf{r}^T\mathbf{s} = \mathbf{s}^T\mathbf{r}$ è uguale a zero: difatti,
+Notiamo però che il prodotto scalare $\mathbf{r}_\x^T\mathbf{s} = \mathbf{s}^T\mathbf{r}_\x$ è uguale a zero: difatti,
 \[
-\mathbf{s}^T \mathbf{r} = (A\mathbf{z})^T \mathbf{r} = \mathbf{z}^T A^T \mathbf{r} = 0,
+\mathbf{s}^T \mathbf{r}_\x = (A\mathbf{z})^T \mathbf{r}_\x = \mathbf{z}^T A^T \mathbf{r}_\x = 0,
 \]
-visto che $A^T\mathbf{r} = A^T(A\x-\b) = \mathbf{0}$ per ipotesi.
+visto che $A^T\mathbf{r}_\x = A^T(A\x-\b) = \mathbf{0}$ per ipotesi.
 
 Allora si ha
 \[
-\norm{A(\x+\mathbf{z})-\b}_2^2 = \mathbf{s}^T \mathbf{s} + \mathbf{r}^T \mathbf{r} \geq \mathbf{r}^T\mathbf{r}.
+\norm{A(\x+\mathbf{z})-\b}_2^2 = \mathbf{s}^T \mathbf{s} + \mathbf{r}_\x^T \mathbf{r}_\x \geq \mathbf{r}_\x^T\mathbf{r}_\x.
 \]
-Difatti $\mathbf{s}^T\mathbf{s} = s_1^2 + s_2^2 + \dots + s_m^2 \geq 0$ è maggiore o uguale a zero. Questo dimostra che $\mathbf{r}(\x +\mathbf{z})$ ha norma maggiore o uguale a quella di $\mathbf{r}(\x)$ per ogni scelta del vettore $\z$.
+Difatti $\mathbf{s}^T\mathbf{s} = s_1^2 + s_2^2 + \dots + s_m^2 \geq 0$ è maggiore o uguale a zero. Questo dimostra che $\mathbf{r}_{\x +\mathbf{z}}$ ha norma maggiore o uguale a quella di $\mathbf{r}_\x$ per ogni scelta del vettore $\z$.
 \end{proof}
-Quindi per trovare la soluzione $\x$ di questo problema ci basta risolvere il sistema di equazioni
+Quindi per trovare la soluzione $\x$ del problema dei minimi quadrati ci basta risolvere il sistema di equazioni
 \begin{equation} \label{eqnormali}
     A^T A \x = A^T \b,    
 \end{equation}
-che si ottiene moltiplicando per $A^T$ il sistema originale (che era rettangolare e quindi potenzialmente senza soluzione) $A \x= \b$. La~\eqref{eqnormali} si chiama \emph{metodo delle equazioni normali}, perché le equazioni corrispondenti dicono (in termini geometrici) che il residuo $\mathbf{r}=A \x-\b$ è ortogonale (prodotto scalare nullo) alle colonne di $A$.
+che si ottiene moltiplicando per $A^T$ il sistema originale (che era rettangolare e quindi potenzialmente senza soluzione) $A \x= \b$. La~\eqref{eqnormali} si chiama \emph{metodo delle equazioni normali}, perché le equazioni corrispondenti dicono (in termini geometrici) che il residuo $\mathbf{r}_\x=A \x-\b$ è ortogonale (prodotto scalare nullo) alle colonne di $A$.
 
 \begin{conditional}[ich]
 È semplice vedere che $A^T A$ è quadrata e simmetrica; inoltre, si può dimostrare che è positiva definita (quindi invertibile!) tutte le volte che le colonne di $A$ sono linearmente indipendenti. Possiamo allora risolvere il sistema lineare~\eqref{eqnormali} usando la fattorizzazione di Cholesky.
@@ -4649,7 +4651,7 @@ Per risolvere il problema dei minimi quadrati quindi possiamo usare il seguente 
 Poiché $m>n$, il maggiore di questi costi è $O(mn^2)$.
 \end{conditional}
 \begin{conditional}[inf]
-È semplice vedere che $A^T A$ è quadrata e simmetrica; inoltre, si può dimostrare che è invertibile tutte le volte che le colonne di $A$ sono linearmente indipendenti. In questo caso quindi il sistema lineare~\eqref{eqnormali} ha una soluzione unica, che possiamo calcolare con l'eliminazione di Gauss / fattorizzazione LU.
+È semplice vedere che $A^T A$ è quadrata e simmetrica; inoltre, si può dimostrare che è invertibile tutte le volte che le colonne di $A$ sono linearmente indipendenti. Sotto questa ipotesi quindi il sistema lineare~\eqref{eqnormali} ha una soluzione unica, che possiamo calcolare con l'eliminazione di Gauss / fattorizzazione LU.
 
 Per risolvere il problema dei minimi quadrati quindi possiamo usare il seguente algoritmo.
 \begin{enumerate}
@@ -4659,7 +4661,7 @@ Per risolvere il problema dei minimi quadrati quindi possiamo usare il seguente 
 \end{enumerate}
 Poiché $m>n$, il maggiore di questi costi è $O(mn^2)$.
 
-Esistono varianti dell'eliminazione di Gauss che permettono di ridurre il costo da $\frac{2}{3}n^3$ a $\frac{1}{3}n^3$ per una matrice simmetrica. Non ne vediamo i dettagli in questo corso.
+Esistono varianti dell'eliminazione di Gauss che permettono di ridurne il costo da $\frac{2}{3}n^3$ a $\frac{1}{3}n^3$ (più termini di ordine inferiore) per una matrice simmetrica. Non ne vediamo i dettagli in questo corso.
 \end{conditional}
 
 
@@ -4685,7 +4687,7 @@ Q = \begin{bmatrix}
 \]
 vediamo che gli elementi di $Q_2$ si ``scontrano'' con il blocco di zeri quando facciamo il prodotto, quindi $A = QR = Q_1 R_1$.
 
-Con alcune manipolazioni algebriche (che non vediamo nel dettaglio) si può vedere che la soluzione $x$ delle~\eqref{eqnormali} è una soluzione anche del sistema lineare triangolare
+Con alcune manipolazioni algebriche, che non vediamo nel dettaglio, si può vedere che la soluzione $x$ delle~\eqref{eqnormali} è una soluzione anche del sistema lineare triangolare
 \begin{equation} \label{qrsystem}
     R_1 x = Q_1^T b.    
 \end{equation}
@@ -4694,9 +4696,9 @@ Questo ci suggerisce un altro algoritmo per la soluzione del problema dei minimi
     \item Calcoliamo la fattorizzazione $A=QR$ (o anche solo i blocchi $A = Q_1 R_1$).
     \item Risolviamo per sostituzione all'indietro il sistema~\eqref{qrsystem}.
 \end{itemize}
-Questo metodo è più costoso del precedente: facendo un'analisi più accurata, è possibile dimostrare che quando $m\gg n$ richiede $2mn^2$ operazioni più termini di ordine inferiore, contro $mn^2$ per il metodo delle equazioni normali. Però, il metodo è più stabile in alcuni problemi in cui $A^TA$ è mal condizionata.
+Questo metodo è più costoso del precedente: facendo un'analisi del costo computazionale, è possibile dimostrare che quando $m\gg n$ richiede $2mn^2$ operazioni più termini di ordine inferiore, contro $mn^2$ per il metodo delle equazioni normali. Però, il metodo è più stabile in alcuni problemi in cui $A^TA$ è mal condizionata.
 
-\paragraph{Soluzione tramite Matlab} In Matlab, risolvere un problema ai minimi quadrati~\eqref{minimiquadrati} è semplice: basta il comando \lstinline{A \ b}, lo stesso che avreste usato per risolvere il sistema lineare se $A$ fosse quadrata. Matlab usa il metodo più stabile basato sulla fattorizzazione QR.
+\paragraph{Soluzione tramite Matlab} In Matlab, risolvere un problema ai minimi quadrati~\eqref{minimiquadrati} è semplice: basta il comando \lstinline{A \ b}. È lo stesso comando che si usa per risolvere un sistema lineare $A\x=\b$ quando $A$ è quadrata. Quando diamo questo comando, Matlab usa il metodo più stabile basato sulla fattorizzazione QR.
 
 \chapter{Interpolazione e approssimazione}
 
@@ -4822,9 +4824,9 @@ Date $d+1$ coppie $(x_0,y_0),\dots,(x_d,y_d)$, con gli $x_i$ tutti diversi tra l
 \]
 Risolvendo il sistema (per esempio con \lstinline{X \ y} in Matlab, dopo aver definito $X$ e $\mathbf{y}$) si ottengono i coefficienti del polinomio $p(x) = -2 + 4.5 x - 0.5x^2$, che effettivamente soddisfa le tre condizioni cercate. Questo è l'unico polinomio di grado minore o uguale a due che soddisfa le tre condizioni; ne esistono altri di grado maggiore: si può mostrare (qui non lo vediamo nel dettaglio) che sono tutti i polinomi della forma $p(x) = -2 + 4.5 x - 0.5x^2 + (x-1)(x-2)(x-3)q(x)$, dove $q(x)$ è un qualunque altro polinomio.
 
-Notare che sul grado abbiamo solo una disuguaglianza: nulla vieta che il coefficiente $\alpha_d$ (o anche quelli precedenti) sia uguale a zero per una particolare scelta dei punti $(x_i,y_i)$. Per esempio, se modifichiamo i dati in $(1,3), (2,5), (3,7)$ (che sono tre punti allineati), allora il polinomio di grado $\leq 2$ che passa esattamente per questi punti è $p(x)=1+2x+0x^2 = 1+2x$, che ha grado $1$ perché $\alpha_2 = 0$. 
+Notare che sul grado abbiamo solo una disuguaglianza: nulla vieta che il coefficiente $\alpha_d$ (o anche quelli precedenti) sia uguale a zero per una particolare scelta dei punti $(x_i,y_i)$. Per esempio, se modifichiamo i dati in $(1,3), (2,5), (3,7)$ (che sono tre punti allineati), allora il polinomio di grado $\leq 2$ che passa esattamente per questi punti è $p(x)=1+2x+0x^2 = 1+2x$, che ha grado $1$ perché $\alpha_2 = 0$. Può anche succedere che $\boldsymbol{\alpha}=\mathbf{0}$, cioè che la soluzione sia il polinomio $0$; questo succede quando tutti gli $y_i$ sono uguali a zero. (Per convenzione, nell'insieme dei polinomi di grado minore o uguale a $d$ si include sempre anche il polinomio $0$.)
 
-Solitamente l'interpolazione polinomiale si usa con pochi nodi; $d \leq 10$ per esempio. Questo perché per valori grandi di $d$ in molti casi la matrice di Vandermonde, seppure invertibile, risulta mal condizionata. Ad esempio, la matrice di Vandermonde costruita con i 10 nodi $x_0 = 0,x_1=1,\dots,x_9=9$ ha condizionamento in norma-2 $\kappa(V) \approx 9\cdot 10^{10}$, un numero altissimo! Ricordiamo il significato del numero di condizionamento: questo significa che a piccolissime variazioni dei dati $x_i$ o $y_i$ possono corrispondere grandi variazioni nei coefficienti del polinomio. 
+Solitamente l'interpolazione polinomiale si usa con pochi nodi: difficilmente si va oltre $d = 10$. Questo perché per valori grandi di $d$ in molti casi la matrice di Vandermonde, seppure invertibile, risulta molto mal condizionata. Ad esempio, la matrice di Vandermonde costruita con i 10 nodi $x_0 = 0,x_1=1,\dots,x_9=9$ ha condizionamento in norma-2 $\kappa(V) \approx 9\cdot 10^{10}$. Ricordiamo il significato del numero di condizionamento: questo significa che a piccolissime variazioni dei dati $x_i$ o $y_i$ possono corrispondere grandi variazioni nei coefficienti del polinomio. 
 
 Un problema collegato è che spesso quando $d$ è grande succede che il polinomio passa sì per i punti dati, ma ha forti oscillazioni al di fuori di essi. come nell'esempio qui sotto.
 \begin{center}
@@ -5280,8 +5282,6 @@ table{
 \end{center}
 Questo non è il comportamento che ci aspettiamo da una funzione ``semplice'' che passi per i punti marcati in blu!
 
-% In molti casi, approssimare i dati utilizzando un polinomio di grado basso che passa \emph{vicino}, ma non esattamente per i punti dati (come vedremo più avanti) fornisce risultati graficamente migliori che non un polinomio di interpolazione.
-
 \paragraph{Polinomi di Lagrange}
 
 Possiamo dare una formula esplicita per la soluzione del problema dell'interpolazione polinomiale. Fissati i nodi distinti $x_0,x_1,\dots,x_d$, definiamo i \emph{polinomi di Lagrange}
@@ -5319,11 +5319,11 @@ Sappiamo già che la soluzione del problema è unica. Basta verificare che $p(x_
 %%% TODO: inserire un esempio %%%
 
 \paragraph{Resto dell'interpolazione}
-In alcuni casi, sappiamo che i punti da interpolare $(x_i,y_i)$ appartengono esattamente al grafico di una certa funzione $f$, cioè, $y_i = f(x_i)$ per ogni $i=0,\dots,d$. Si parla in questo caso di ``polinomio di interpolazione della funzione $f$''. Questa $f$ tipicamente non è un polinomio, ma potrebbe essere una funzione definita da una formula più complicata. Ha senso quindi cercare di ``rimpiazzarla'' con un polinomio più semplice, se possiamo assicurarci che l'errore commesso nell'interpolazione è piccolo. Il risultato seguente ci dà un modo di stimare questo errore, in funzione delle derivate della funzione $f$.
+In alcuni casi, sappiamo che i punti da interpolare $(x_i,y_i)$ appartengono esattamente al grafico di una certa funzione $f$, cioè, $y_i = f(x_i)$ per ogni $i=0,\dots,d$. Si parla in questo caso di ``polinomio di interpolazione della funzione $f$''. Questa $f$ tipicamente non è un polinomio, ma potrebbe essere una funzione definita da una formula più complicata. Ha senso quindi cercare di ``rimpiazzarla'' con un più semplice polinomio. Il risultato seguente ci dà un modo di stimare questo errore con le derivate della funzione $f$.
 \begin{theorem}[Resto dell'interpolazione] \label{thm:resto dell'interpolazione}
 Sia $f\in \mathcal{C}^{d+1}([a,b])$, $x_0,x_1,\dots,x_d$ nodi distinti in $[a,b]$, e $p(x)$ il polinomio di interpolazione (di grado al più $d$) di $f$ sui nodi dati. Allora per ogni $x\in [a,b]$ esiste un punto $\xi \in (a,b)$ tale che
 \begin{equation} \label{resto dell'interpolazione}
-    f(x) - p(x) = \frac{f^{(d+1)}(\xi)}{(d+1)!} (x-x_0)(x-x_1) \dots (x-x_d).    
+    f(x) - p(x) = \frac{f^{(d+1)}(\xi)}{(d+1)!} (x-x_0)(x-x_1) \dotsm (x-x_d).    
 \end{equation}
 \end{theorem}
 Qualche commento su questo enunciato:
@@ -5421,7 +5421,7 @@ Utilizzando questo lemma, possiamo dimostrare il teorema del resto dell'interpol
 \end{proof}
 \end{conditional}
 
-\paragraph{Errore dell'interpolazione} Dal teorema del resto dell'interpolazione segue una stima per l'errore massimo (differenza tra $f(x)$ e $p(x)$), cioè
+\paragraph{Errore dell'interpolazione} Dal teorema del resto dell'interpolazione segue immediatamente una stima per l'errore massimo (differenza tra $f(x)$ e $p(x)$):
 \[
 \abs{f(x) - p(x)} \leq \frac{C_{d+1}}{(d+1)!}(b-a)^{d+1},
 \]
