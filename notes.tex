@@ -4108,7 +4108,7 @@ Questo suggerisce di impostare un'iterazione di punto fisso
 \begin{equation} \label{iterlin}
     \begin{cases}
     \x_0 \in \mathbb{C}^n & \text{fissato};\\
-    \x_{k+1} = M^{-1}(N\x_k + \mathbf{b}) & k=0,1,2,\dots
+    \x_{k+1} = M^{-1}(\mathbf{b} + N\x_k) & k=0,1,2,\dots
     \end{cases}
 \end{equation}
 Notiamo che questa iterazione si può implementare in modo efficiente se abbiamo un modo efficiente di risolvere il sistema lineare $M\x_{k+1} = \b + N\x_k$: per esempio, se $M$ è triangolare possiamo usare un processo di sostituzione. Tipicamente \emph{non} vogliamo calcolare $M^{-1}$, né tantomeno $M^{-1}N$, perché questo sarebbe troppo costoso.
@@ -4296,7 +4296,7 @@ Lo stesso trucco non funziona per il metodo di Jacobi: non possiamo cancellare $
 
 Per studiare la convergenza, definiamo $\e_{k} = \x_{k} - \x$ l'errore (assoluto) al passo $k$. Usando la~\eqref{solsistema} e la~\eqref{iterlin} abbiamo per ogni $k=1,2,\dots$
 \begin{equation} \label{ekiter}
-    \e_{k+1} = \x_{k+1} - \x = M^{-1}(N\x_{k} + \b) - M^{-1}(N\x + \b) = M^{-1}(N\x_k-N \x) = M^{-1}N \e_k.    
+    \e_{k+1} = \x_{k+1} - \x = M^{-1}(\b + N\x_{k}) - M^{-1}(\b + N\x) = M^{-1}(N\x_k-N \x) = M^{-1}N \e_k.    
 \end{equation}
 Definiamo la \emph{matrice di iterazione} del metodo come $H = M^{-1}N$.
 
@@ -4319,7 +4319,7 @@ H^k = \underbrace{(VDV^{-1})(VDV^{-1}) \dots (VDV^{-1})}_{\text{$k$ volte}} = VD
 \]
 semplificando le coppie $V^{-1}V=I$ che compaiono. Se $\rho(H) < 1$, allora $\abs{D_{ii}} < 1$ per ogni $i=1,2,\dots,n$, e quindi $\lim_{k\to\infty} D^k = 0$. Allora anche
 \[
-\lim_{k\to\infty} \mathbf{e}_{k} = \lim H^k \mathbf{e}_{0} = \lim VD^k V^{-1} \mathbf{e}_{0} = 0.
+\lim_{k\to\infty} \mathbf{e}_{k} = \lim H^k \mathbf{e}_{0} = \lim VD^k V^{-1} \mathbf{e}_{0} = \mathbf{0}.
 \]
 Questo conclude (con l'ipotesi aggiuntiva che $H$ sia diagonalizzabile) la dimostrazione che se $\rho(H)<1$ allora il metodo è convergente. 
 
