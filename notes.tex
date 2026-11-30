@@ -6514,13 +6514,13 @@ Prima di tutto, definiamo cosa intendiamo per ``convergenza''. Data un'equazione
 \begin{equation} \label{globalerror}
     E_n = \max_{k=1,2,\dots,n} e_k, \quad e_k = \norm{\y_k - \y(t_k)},
 \end{equation}
-cioè il massimo tra gli errori $e_k$ calcolati su tutti punti della griglia; ognuno di questi errori è la differenza (in norma, o in valore assoluto se $m=1$) tra la sequenza e la funzione che essa vuole approssimare. Al crescere del numero di punti $n$, ci aspettiamo che l'errore globale $E_n$ ottenuto con il metodo di Eulero diminuisca.
+cioè il massimo tra gli errori $e_k$ calcolati su tutti punti della discretizzazione; ognuno di questi errori è la differenza (in norma, o in valore assoluto se $m=1$) tra la sequenza e la funzione che essa vuole approssimare. Al crescere del numero di punti $n$, i punti $t_k$ si spostano, e diventano sempre di più, quindi non ha molto senso confrontare direttamente gli $e_k$; quindi ragioniamo direttamente sul loro massimo $E_n$.
 
-Intuitivamente, l'errore $e_{k+1}$ al passo $k+1$ viene da due fonti: la prima è che abbiamo un errore $e_k$ ``ereditato'' dai passi precedenti, per cui non applichiamo la nostra formula a partire dal valore esatto $\y(t_k)$, ma dalla sua approssimazione $\y_k$. La seconda è che, anche se partissimo dal valore esatto, la formula che usiamo per calcolare il passo successivo è approssimata: difatti l'abbiamo ottenuta trascurando il resto $\mathcal{O}(h^2)$ dallo sviluppo di Taylor~\eqref{euleroesp_taylor}.
+% Intuitivamente, l'errore $e_{k+1}$ al passo $k+1$ viene da due fonti: la prima è che abbiamo un errore $e_k$ ``ereditato'' dai passi precedenti, per cui non applichiamo la nostra formula a partire dal valore esatto $\y(t_k)$, ma dalla sua approssimazione $\y_k$. La seconda è che, anche se partissimo dal valore esatto, la formula che usiamo per calcolare il passo successivo è approssimata: difatti l'abbiamo ottenuta trascurando il resto $\mathcal{O}(h^2)$ dallo sviluppo di Taylor~\eqref{euleroesp_taylor}.
 
 Per dimostrare il nostro teorema, chiediamo un'ipotesi sulla funzione $\f(t,\y)$ che compare nella~\ref{cauchy}. Diciamo che $\f$ è \emph{Lipschitziana} nella variabile $\y$ (con costante $L$) se esiste un numero reale $L \geq 0$ tale che per ogni $t\in [a,b]$ e $\y_1,\y_2\in\mathbb{R}^m$ vale
 \[
-\norm{f(t, \y_1) - f(t, \y_2)} \leq L\norm{\y_1 - \y_2}.
+\norm{\f(t, \y_1) - \f(t, \y_2)} \leq L\norm{\y_1 - \y_2}.
 \]
 Questa proprietà ricorda un po' le proprietà di buon condizionamento: facendo una piccola perturbazione (assoluta, questa volta) dell'input $\y$, l'output $\f(t,\y)$ varia di al più questa perturbazione moltiplicata per un fattore $L$. Forse avete già visto questa proprietà ad analisi, perché è la stessa che serve per dimostrare l'esistenza di soluzioni di un problema ai valori iniziali~\eqref{cauchy}.
 
@@ -6537,9 +6537,7 @@ Solitamente gli errori si scrivono come ordini rispetto a $h = \frac{b-a}{n}$, c
 Innanzitutto, poiché la soluzione $y(t)$ è una funzione di classe $\mathcal{C}^2$, per il teorema di Weierstrass esiste
 \[
 C_2 = \max_{t\in [a,b]} \abs{y''(t)}.
-\]
-Andiamo quindi a enunciare il nostro risultato di convergenza.
-    
+\]    
 Siamo interessati a stimare la quantità $e_k = \abs{y_k - y(t_k)}$ per ogni passo $k=0,1,\dots,n$. Per fare questo, utilizziamo una strategia che abbiamo già visto in altre dimostrazioni del corso: cerchiamo di scrivere $e_{k+1}$ in funzione di $e_k$. Per farlo, scriviamo
 \begin{align*}
 y_{k+1} &= y_k + h f(t_k, y_k),\\
@@ -6631,13 +6629,11 @@ c_s & a_{s1} & a_{s2} & \dots & a_{ss}\\
 & b_1 & b_2 & \dots & b_s
 \end{array}.
 \]
-L'intero $s$ è detto \emph{numero di stadi} del metodo. A partire dai coefficienti in questa tabella possiamo definire la funzione $\Phi(t_k,y_k)$ in questo modo: definiamo
+L'intero $s$ è detto \emph{numero di stadi} del metodo. A partire dai coefficienti in questa tabella, costruiamo l'iterata $\mathbf{y}_{k+1}$ a partire da $\mathbf{y}_k$ in questo modo:
 \begin{align*}
-    \mathbf{k}_i &= \mathbf{f}\left(t_k + c_i h, \y_k + h\left(\sum_{j=1}^s a_{ij}\mathbf{k}_j\right)\right), & i&=1,2,\dots,s,\\
-    \Phi(t_k, \mathbf{y}_k) &= \sum_{j=1}^s b_j \mathbf{k}_j.
+    \mathbf{F}_i &= \mathbf{f}\left(t_k + c_i h, \y_k + h\left(\sum_{j=1}^s a_{ij}\mathbf{F}_j\right)\right), & i&=1,2,\dots,s,\\
+    \mathbf{y}_{k+1} &= \mathbf{y}_k + h \sum_{j=1}^s b_j \mathbf{F}_j.
 \end{align*}
-La funzione $\Phi(t_k, \mathbf{y}_k)$ definita in questo modo è quella che compare nella definizione di metodo a un passo~\eqref{metodoaunpasso}.
-
 Un metodo di Runge--Kutta è \emph{esplicito} se nella tavola di Butcher la matrice
 \[
     A = \begin{bmatrix}
@@ -6646,7 +6642,7 @@ Un metodo di Runge--Kutta è \emph{esplicito} se nella tavola di Butcher la matr
         a_{s1} & \dots & a_{ss}
     \end{bmatrix}
 \]
-è strettamente triangolare inferiore, cioè $a_{ij}=0$ se $i \leq j$ (inclusi gli elementi sulla diagonale; devono essere zero anche quelli). In questo caso è possibile calcolare esplicitamente i valori di $\mathbf{k}_i$ uno per volta a partire dal primo. Altrimenti abbiamo un metodo \emph{implicito}: è necessario risolvere un sistema di equazioni non-lineari per calcolare i $\mathbf{k}_i$, analogamente a quello che succede nel metodo di Eulero implicito.
+è strettamente triangolare inferiore, cioè $a_{ij}=0$ se $i \leq j$ (inclusi gli elementi sulla diagonale; devono essere zero anche quelli). In questo caso è possibile calcolare esplicitamente i valori di $\mathbf{F}_i$ uno per volta a partire dal primo. Altrimenti abbiamo un metodo \emph{implicito}: è necessario risolvere un sistema di equazioni non-lineari per calcolare i $\mathbf{F}_i$, analogamente a quello che succede nel metodo di Eulero implicito.
 
 \paragraph{Esempio: un metodo esplicito}
 Consideriamo il metodo con tavola di Butcher
@@ -6660,11 +6656,11 @@ Consideriamo il metodo con tavola di Butcher
 \]
 Scrivendo esplicitamente le relazioni otteniamo
 \begin{align*}
-\mathbf{k}_1 &= \mathbf{f}(t_k + 0 \cdot h, \mathbf{y}_k + h(0\cdot \mathbf{k}_1 + 0\cdot \mathbf{k}_2)) = \mathbf{f}(t_k,\mathbf{y}_k),\\
-\mathbf{k}_2 &= \mathbf{f}(t_k + 1 \cdot h, \mathbf{y}_k + h(1\cdot \mathbf{k}_1 + 0\cdot \mathbf{k}_2)) = \mathbf{f}(t_{k+1},\mathbf{y}_k+\mathbf{k}_1),\\
-\mathbf{y}_{k+1} &= \mathbf{y}_k + \frac12 \mathbf{k}_1 + \frac12 \mathbf{k}_2 = \mathbf{y}_k + \frac12 \left(\mathbf{f}(t_k,\mathbf{y}_k) + \mathbf{f}(t_{k+1},\mathbf{y}_k+ \mathbf{f}(t_k,\mathbf{y}_k))\right).
+\mathbf{F}_1 &= \mathbf{f}(t_k + 0 \cdot h, \mathbf{y}_k + h(0\cdot \mathbf{F}_1 + 0\cdot \mathbf{F}_2)) = \mathbf{f}(t_k,\mathbf{y}_k),\\
+\mathbf{F}_2 &= \mathbf{f}(t_k + 1 \cdot h, \mathbf{y}_k + h(1\cdot \mathbf{F}_1 + 0\cdot \mathbf{F}_2)) = \mathbf{f}(t_{k+1},\mathbf{y}_k+h\mathbf{F}_1),\\
+\mathbf{y}_{k+1} &= \mathbf{y}_k + \frac12 h \mathbf{F}_1 + \frac12 h\mathbf{F}_2 = \mathbf{y}_k + \frac12 h \left(\mathbf{f}(t_k,\mathbf{y}_k) + \mathbf{f}(t_{k+1},\mathbf{y}_k+ h\mathbf{f}(t_k,\mathbf{y}_k))\right).
 \end{align*}
-Questo metodo è noto come \emph{metodo di Heun}; si può mostrare che ha ordine $p=2$. È interessante notare che è una sorta di ``variante esplicita'' del metodo dei trapezi: al posto di $\mathbf{y}_{k+1}$ nel membro di destra usiamo la sua approssimazione $\mathbf{y}_k+ \mathbf{f}(t_k,\mathbf{y}_k)$ ottenuta con il metodo di Eulero esplicito.
+Questo metodo è noto come \emph{metodo di Heun}; si può mostrare che ha ordine $p=2$. È interessante notare che è una sorta di ``variante esplicita'' del metodo dei trapezi: al posto di $\mathbf{y}_{k+1}$ nel membro di destra usiamo la sua approssimazione $\mathbf{y}_k+ h\mathbf{f}(t_k,\mathbf{y}_k)$ ottenuta con il metodo di Eulero esplicito.
 
 \paragraph{Esempio: un metodo implicito}
 Consideriamo il metodo con tavola di Butcher
@@ -6678,11 +6674,11 @@ Consideriamo il metodo con tavola di Butcher
 \]
 Scritte per esteso, questo metodo diventa
 \begin{align*}
-    \mathbf{k}_1 &= \mathbf{f}(t_k + \frac14 h, \mathbf{y}_k +  \frac14 h \mathbf{k}_1),\\
-    \mathbf{k}_2 &= \mathbf{f}(t_k + \frac34 h, \mathbf{y}_k + h(\frac12 \mathbf{k}_1 + \frac14 \mathbf{k}_2)),\\
-    \mathbf{y}_{k+1} &= \mathbf{y}_k + \frac12 \mathbf{k}_1 + \frac12 \mathbf{k}_2.
+    \mathbf{F}_1 &= \mathbf{f}(t_k + \frac14 h, \mathbf{y}_k +  \frac14 h \mathbf{F}_1),\\
+    \mathbf{F}_2 &= \mathbf{f}(t_k + \frac34 h, \mathbf{y}_k + h(\frac12 \mathbf{F}_1 + \frac14 \mathbf{F}_2)),\\
+    \mathbf{y}_{k+1} &= \mathbf{y}_k + \frac12 h\mathbf{F}_1 + \frac12 h\mathbf{F}_2.
 \end{align*}
-Questa volta il metodo è implicito: l'equazione per $\mathbf{k}_1$ contiene $\mathbf{k}_1$ stesso al membro di destra, quindi possiamo risolverla solo implicitamente; analogamente per l'equazione per $\mathbf{k}_2$. Notiamo che questo caso è un caso un po' più semplice di quello generale: visto che la prima equazione dipende solo da $\mathbf{k}_1$, possiamo risolvere un'equazione per volta, anziché considerarlo come un sistema di due equazioni nelle due incognite $\mathbf{k}_1$ e $\mathbf{k}_2$, come succederebbe nel caso più generale in cui $a_{12}\neq 0$.
+Questa volta il metodo è implicito: l'equazione per $\mathbf{F}_1$ contiene $\mathbf{F}_1$ stesso al membro di destra, quindi possiamo risolverla solo implicitamente; analogamente per l'equazione per $\mathbf{F}_2$. Notiamo che questo caso è un caso un po' più semplice di quello generale: visto che la prima equazione dipende solo da $\mathbf{F}_1$, possiamo risolvere un'equazione per volta, anziché considerarlo come un sistema di due equazioni nelle due incognite $\mathbf{F}_1$ e $\mathbf{F}_2$, come succederebbe nel caso più generale in cui $a_{12}\neq 0$.
 
 Esercizio: che formula esplicita si ottiene applicando questo metodo al problema test $y' = \lambda y$?
 
@@ -7191,7 +7187,7 @@ Il risultato di convergenza che abbiamo visto ci dice cosa succede al limite $h 
 \caption{Metodo di Eulero esplicito su $\mathbf{y}' = -\begin{bsmallmatrix}101 & 100\\ 100 & 100\end{bsmallmatrix}\mathbf{y}$, prima componente, con diversi valori di $n$.} \label{fig: esempio Eulero esplicito problema stiff}
 \end{figure}
 
-Un modo per investigare cosa succede è attraverso il ``problema test'', \eqref{testproblem}. Prendiamo un problema test con $\lambda < 0$; la sua soluzione esatta $y(t) = e^{\lambda t}$ è decrescente e ha $\lim_{t\to+\infty} y(t) = 0$. Applicando il metodo di Eulero esplicito a questo problema, come abbiamo già visto, otteniamo $y_k = (1+h\lambda)^k$. Se $\lambda < -\frac{2}{h}$, abbiamo $1+h\lambda < -1$, quindi il metodo produce iterate $y_k$ che diventano sempre più grandi in valore assoluto, e magari oscillano con segni alterni. Il loro comportamento quindi è completamente diverso da quello della soluzione esatta, che converge a $0$ quando $t\to\infty$. Questo succede quando scegliamo un passo $h$ troppo grande, e la limitazione esatta dipende dal valore di $\lambda$: più grande è $\lambda$, più piccolo dev'essere $h$. 
+Un modo per investigare cosa succede è attraverso il ``problema test'', \eqref{testproblem}. Prendiamo un problema test con $\lambda < 0$; la sua soluzione esatta $y(t) = e^{\lambda t}$ è decrescente e ha $\lim_{t\to+\infty} y(t) = 0$. Applicando il metodo di Eulero esplicito a questo problema, come abbiamo già visto, otteniamo $y_k = (1+h\lambda)^k$. Se $\lambda < -\frac{2}{h}$, abbiamo $1+h\lambda < -1$, quindi il metodo produce iterate $y_k$ che diventano sempre più grandi in valore assoluto al crescere di $k$, e magari oscillano con segni alterni. Il loro comportamento quindi è completamente diverso da quello della soluzione esatta, che converge a $0$ quando $t\to\infty$. Questo succede quando scegliamo un passo $h$ troppo grande, e la limitazione esatta dipende dal valore di $\lambda$: più grande è $\lambda$, più piccolo dev'essere $h$. 
 
 % Notiamo però anche che se $\lambda$ è negativo e molto grande la funzione $y(t) = e^{\lambda t}$ tende a zero molto rapidamente. Potremmo quindi pensare che la ``scala'' di $h$ sia dettata dal grafico della funzione, in un qualche senso.
 
@@ -7370,7 +7366,7 @@ La successione $y_k = R(q)^k y_0$ converge a zero per $k\to\infty$ se e solo se 
 
 La soluzione esatta del problema test $y(t) = e^{\lambda t}$ invece converge a zero se (e solo se) $\lambda$ sta nel semipiano sinistro $\{z\in \mathbb{C} : \operatorname{Re}(z) < 0\}$. Questo motiva una definizione: un metodo di Runge--Kutta si dice \emph{A-stabile} se la sua regione di stabilità contiene tutto il semipiano sinistro. Esistono diverse varianti di questa definizione: per esempio un metodo si dice \emph{$A_0$-stabile} se la regione di stabilità contiene la semiretta reale negativa $\{z\in\mathbb{R}: z<0\}$; imparare tutti i loro nomi non è importante.
 
-Per il metodo di Eulero esplicito, $R(q)= 1+q$; quindi per determinare la regione di stabilità bisogna trovare le soluzioni della disequazione $\abs{1+q}<1$. Attenzione: stiamo cercando le soluzioni \emph{complesse} qui: non possiamo risolvere il problema distinguendo due casi $1+q \leq 0$ e $1+q<0$ come siamo abituati a fare nel caso reale. Ci può aiutare un'interpretazione geometrica: dati due numeri complessi $z_1,z_2$, la quantità $\abs{z_1-z_2}$ è la loro distanza nel piano complesso. Quindi, in particolare, $\abs{1+q}$ è la distanza tra $q\in\mathbb{C}$ e il punto $-1$. Questo ragionamento mostra che la regione di stabilità del metodo di Eulero esplicito $\{q\in\mathbb{C} \colon \abs{1+q}<1\}$ è un cerchio di centro $-1$ e raggio $1$.
+Per il metodo di Eulero esplicito, $R(q)= 1+q$; quindi per determinare la regione di stabilità bisogna trovare le soluzioni della disequazione $\abs{1+q}<1$. Attenzione: stiamo cercando le soluzioni \emph{complesse} qui: non possiamo risolvere il problema distinguendo due casi $1+q \leq 0$ e $1+q<0$ come siamo abituati a fare nel caso reale. Ci può aiutare un'interpretazione geometrica: dati due numeri complessi $z_1,z_2$, la quantità $\abs{z_1-z_2}$ è la loro distanza nel piano complesso. Quindi, in particolare, $\abs{1+q}$ è la distanza tra $q\in\mathbb{C}$ e il punto $-1$. Perciò, la regione di stabilità del metodo di Eulero esplicito $\{q\in\mathbb{C} \colon \abs{1+q}<1\}$ è un cerchio di centro $-1$ e raggio $1$: l'insieme dei punti che distano al più $1$ dal punto $-1$.
 
 Essa \emph{non} contiene tutto il semipiano sinistro, e difatti già abbiamo visto che questo metodo non è $A$-stabile.
 
