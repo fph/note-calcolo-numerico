@@ -6370,7 +6370,7 @@ diventa, ponendo $\mathbf{y}(t) = \begin{bmatrix}
 \]
 Questa volta la funzione $\f(t,\y)$ al membro di destra dipende sia dalla $t$ che dagli elementi del vettore $\y$.
 
-La maggior parte degli algoritmi che vedremo calcolano un'approssimazione dei valori assunti dalla soluzione $\y(t)$ su una griglia di punti equispaziati in $[a,b]$: useremo la notazione già vista nel capitolo scorso
+Gli algoritmi che vedremo calcolano un'approssimazione dei valori assunti dalla soluzione $\y(t)$ su una sequenza di $n$ punti $t_0=a, t_1, \dots, t_n=b$. Tipicamente questi punti sono equispaziati; quindi, per le formule viste nel capitolo scorso,
 \[
 h = \frac{b-a}{n}, \quad t_k = a + kh, \quad k = 0,1,2,\dots,n.
 \]
@@ -6412,27 +6412,18 @@ Chiameremo queste approssimazioni $\y_k \approx \y(t_k)$, per $k = 1,2,\dots, n$
   \end{axis}
 \end{tikzpicture}
 
-Vediamo subito alcuni algoritmi particolarmente semplici.
-
 \section{Metodi a un passo}
 
 \paragraph{Metodo di Eulero esplicito}
-
-Facendo uno sviluppo di Taylor in $t_k$, abbiamo
+Vediamo subito come si può ottenere un primo metodo per risolvere un problema ai valori iniziali. Facendo uno sviluppo di Taylor centrato nel punto $t_k$, abbiamo
 \begin{equation} \label{euleroesp_taylor}
     \y(t_{k+1}) = \y(t_k) + \y'(t_k)h + \mathcal{O}(h^2) = \y(t_k) + \f(t_k, \y_k)h + \mathcal{O}(h^2)
 \end{equation}
-Se ignoriamo il resto $\mathcal{O}(h^2)$ e rimpiazziamo $\y(t_k), \y(t_{k+1})$ con le loro approssimazioni sui punti della griglia, otteniamo
-\[
-\y_{k+1} = \y_k + h \f(t_k, \y_k).
-\]
-Questa formula definisce una sequenza di valori approssimati $y_k$: ci permette di calcolare $\y_{k+1}$ a partire da $\y_k$. Otteniamo quindi il \emph{metodo di Eulero esplicito}
+Da questa equazione, ignoriamo il resto $\mathcal{O}(h^2)$ e rimpiazziamo $\y(t_k), \y(t_{k+1})$ con le loro approssimazioni sui punti della griglia; in questo modo otteniamo
 \begin{equation} \label{euleroesplicito}
-    \y_{k+1} = \y_k + h \f_k, \quad k = 0,1,2,\dots,n-1,
+    \y_{k+1} = \y_k + h \f(t_k, \y_k).
 \end{equation}
-dove abbiamo posto $\f_k = \f(t_k, \y_k)$ per brevità.
-
-Il metodo di Eulero esplicito, quindi, consiste nel calcolare una dopo l'altra le seguenti quantità:
+Questa formula definisce una sequenza di valori approssimati $y_k$: ci permette di calcolare $\y_{k+1}$ a partire da $\y_k$. Il \emph{metodo di Eulero esplicito} consiste nel calcolare uno dopo l'altro i valori $\y_1,\y_2,\dots,\y_n$ usando questa formula:
 \begin{align*}
     \y_0 &\phantom{{}={}} \text{dato},\\
     \y_1 &= \y_0 + h \f(t_0,\y_0),\\
@@ -6440,7 +6431,7 @@ Il metodo di Eulero esplicito, quindi, consiste nel calcolare una dopo l'altra l
     \vdots& \quad \vdots\\
     \y_n &= \y_{n-1} + h \f(t_{n-1},\y_{n-1}).
 \end{align*}
-Il costo computazionale è di $n$ valutazioni di $\f$, più $\mathcal{O}(mn)$ operazioni aritmetiche. Come per altri metodi, l'operazione più costosa qui è la valutazione della funzione, quindi sostanzialmente il costo è di $n$ valutazioni della funzione, una per passo.
+Il costo computazionale del metodo è di $n$ valutazioni di $\f$, più $\mathcal{O}(mn)$ operazioni aritmetiche. Come per altri metodi, l'operazione più costosa qui è la valutazione della funzione, quindi sostanzialmente il costo è di $n$ valutazioni della funzione, una per passo.
 
 Calcoliamo esplicitamente la successione generata dal metodo in un caso semplice, il problema test~\eqref{testproblem}. Si ha
 \[
@@ -6458,77 +6449,32 @@ Questa quantità è l'approssimazione prodotta dal metodo per $y(t_n) = y(1) = e
 \[
     \lim_{n\to \infty} y_n = \lim_{n\to \infty} \left(1+\frac{\lambda}{n}\right)^n = e^{\lambda}.
 \]
-Questo limite ci dice che, almeno per questo problema semplice, il valore di $y_n$ converge al valore esatto di $y(t_n)$, quando il numero di sottointervalli $n$ tende a infinito. Vedremo più avanti che il metodo converge anche per molti altri problemi.
+Questo limite ci dice che, almeno in questo problema semplice, il valore di $y_n$ converge al valore esatto di $y(t_n)$, quando il numero di sottointervalli $n$ tende a infinito. Possiamo dimostrare che il metodo converge anche per funzioni $f$ più generali.
 
-\paragraph{Metodo di Eulero implicito}
-
-Facendo invece uno sviluppo di Taylor con centro in $t_{k+1}$, abbiamo
-\begin{equation} \label{euleroimp_taylor}
-    \y(t_k) = \y(t_{k+1}) - \y'(t_{k+1})h + \mathcal{O}(h^2),    
-\end{equation}
-che operando nello stesso modo conduce alla relazione
-\begin{equation} \label{euleroimplicito}
-    \y_{k+1} = \y_k + h \underbrace{\f(t_{k+1}, \y_{k+1})}_{\f_{k+1}}.    
-\end{equation}
-La differenza importante è che questa volta la $\y_{k+1}$ compare anche al secondo termine, nascosta dentro il termine $\f_{k+1}$. Quindi non possiamo calcolare direttamente $\y_{k+1}$ a partire da $\y_k$: ci servirebbe conoscere $\y_{k+1}$ per calcolare $\f_{k+1}$. L'equazione \eqref{euleroimplicito} è un'equazione che definisce implicitamente $\y_{k+1}$. È necessario risolverla per calcolare $\y_{k+1}$. 
-
-Per alcune equazioni differenziali, questa equazione è semplice da risolvere. Per esempio, consideriamo il problema test~\eqref{testproblem}: si ha
-\[
-    y_{k+1} = y_k + h\lambda y_{k+1};
-\]
-questa è un'equazione di grado 1 nella $y_{k+1}$; risolvendola otteniamo
-\[
-y_{k+1} = \frac{1}{1-h\lambda} y_k.
-\]
-
-Per equazioni differenziali più complicate, possiamo per esempio vedere la~\eqref{euleroimplicito} come un'equazione di punto fisso: per ogni $k$ fissato generiamo una successione
-\[
-\z_0 = \y_k, \quad \z_{j+1} = \y_k + h \f(t_{k+1}, \z_j), \quad j=0,1,2,\dots
-\]
-che (sperabilmente) converge a una soluzione $\lim_{j\to\infty} \z_j = \y_{k+1}$. Oppure possiamo utilizzare il metodo di Newton. 
-
-In ogni caso, si chiama \emph{metodo di Eulero implicito} il metodo in cui si calcola $\y_{k+1}$ a partire da $\y_k$ risolvendo la~\eqref{euleroimplicito} (in qualche modo) ad ogni passo per $k=0,1,2,\dots,n-1$. Il costo computazionale dipende dal modo in cui risolviamo la~\eqref{euleroimplicito}.
-
-%%
-% Spostare più avanti, e usare come esempio introduttivo per parlare di ordine di consistenza / convergenza?
-%%
-
-\paragraph{Metodo dei trapezi}
-È il metodo
-\begin{equation} \label{mettrapezi}
-    \y_{k+1} = \y_k + h\left(\frac12 \f_k + \frac12 \f_{k+1}\right).    
-\end{equation}
-Al membro di destra abbiamo una sorta di ``media'' tra il metodo di Eulero esplicito e di quello implicito. Il metodo ha questo nome perché si può ottenere scrivendo
-\[
-\y(t_{k+1}) = \y(t_k) + \int_{t_k}^{t_{k+1}} \y'(t) dt = \y(t_k) + \int_{t_k}^{t_{k+1}} \f(t,\y(t)) dt
-\]
-e approssimando l'integrale con la formula dei trapezi otteniamo la~\eqref{mettrapezi}. Il vantaggio di questo metodo rispetto ai due metodi di Eulero è che l'errore che commettiamo è minore: difatti, applicando il metodo dei trapezi per integrare una funzione su un intervallo di lunghezza $h$, commettiamo un errore dell'ordine di $\mathcal{O}(h^3)$:
-\begin{equation} \label{trapezi_taylor}
-    \y(t_{k+1}) = \y(t_k) + \int_{t_k}^{t_{k+1}} \f(t,\y(t)) dt = \y(t_k) + \frac{h}{2}(\f_k + \f_{k+1}) + \mathcal{O}(h^3).
-\end{equation}
-% TODO: cambia f_k vs. f(t_k,y_k)
 \paragraph{Convergenza del metodo di Eulero esplicito (*)}
-Vedremo tra poco l'enunciato di un risultato generale che dice che le sequenze di approssimazioni prodotte da questi metodi convergono alla soluzione esatta dell'equazione~\eqref{cauchy}. Vogliamo però dare una dimostrazione esplicita della convergenza almeno per il caso più semplice, quello del metodo di Eulero esplicito per un problema scalare con $m=1$.
+Enunceremo più avanti un risultato generale che dice che le sequenze di approssimazioni prodotte da molti metodi convergono alla soluzione esatta dell'equazione~\eqref{cauchy}. Vogliamo però dare anche una dimostrazione almeno per l'algoritmo più semplice, il metodo di Eulero esplicito per un problema scalare ($m=1$).
 
-Prima di tutto, definiamo cosa intendiamo per ``convergenza''. Data un'equazione differenziale~\eqref{cauchy} con soluzione $\y(t)$, e una sequenza di approssimazioni $\y_k \approx \y(t_k)$ su una griglia $(t_0,t_1,\dots,t_n)$, chiamiamo \emph{errore globale} la quantità
+Prima di tutto, definiamo cosa intendiamo per ``convergenza''. Il valore di $t_k$ dipende da $n$, e in particolare i punti su cui approssimiamo la funzione cambiano al variare di $n$: per esempio, per $n=4$ e $[a,b]=[0,1]$ abbiamo $[t_0,t_1,t_2,t_3,t_4] = [0, 0.25, 0.5, 0.75, 1]$, ma per $n=5$ abbiamo $[t_0,t_1,t_2,t_3,t_4,t_5] = [0, 0.2, 0.4, 0.6, 0.8, 1]$, che sono tutti diversi dai precedenti a parte il primo e l'ultimo. Quindi dobbiamo definire una quantità che tiene conto contemporaneamente dell'errore in tutti i punti.
+
+Data un'equazione differenziale~\eqref{cauchy} con soluzione $\y(t)$, e una sequenza di approssimazioni $\y_k \approx \y(t_k)$ su una griglia $(t_0,t_1,\dots,t_n)$, chiamiamo \emph{errore globale} la quantità
 \begin{equation} \label{globalerror}
     E_n = \max_{k=1,2,\dots,n} e_k, \quad e_k = \norm{\y_k - \y(t_k)},
 \end{equation}
-cioè il massimo tra gli errori $e_k$ calcolati su tutti punti della discretizzazione; ognuno di questi errori è la differenza (in norma, o in valore assoluto se $m=1$) tra la sequenza e la funzione che essa vuole approssimare. Al crescere del numero di punti $n$, i punti $t_k$ si spostano, e diventano sempre di più, quindi non ha molto senso confrontare direttamente gli $e_k$; quindi ragioniamo direttamente sul loro massimo $E_n$.
+cioè il massimo tra gli errori $e_k$ calcolati su tutti punti della discretizzazione; ognuno di questi errori è la differenza (in norma, o in valore assoluto se $m=1$) tra la sequenza e la funzione che essa vuole approssimare.
 
 % Intuitivamente, l'errore $e_{k+1}$ al passo $k+1$ viene da due fonti: la prima è che abbiamo un errore $e_k$ ``ereditato'' dai passi precedenti, per cui non applichiamo la nostra formula a partire dal valore esatto $\y(t_k)$, ma dalla sua approssimazione $\y_k$. La seconda è che, anche se partissimo dal valore esatto, la formula che usiamo per calcolare il passo successivo è approssimata: difatti l'abbiamo ottenuta trascurando il resto $\mathcal{O}(h^2)$ dallo sviluppo di Taylor~\eqref{euleroesp_taylor}.
 
-Per dimostrare il nostro teorema, chiediamo un'ipotesi sulla funzione $\f(t,\y)$ che compare nella~\ref{cauchy}. Diciamo che $\f$ è \emph{Lipschitziana} nella variabile $\y$ (con costante $L$) se esiste un numero reale $L \geq 0$ tale che per ogni $t\in [a,b]$ e $\y_1,\y_2\in\mathbb{R}^m$ vale
+Nel teorema che enunceremo, chiediamo un'ipotesi sulla funzione $\f(t,\y)$ che compare nella~\ref{cauchy}. Diciamo che $\f$ è \emph{Lipschitziana} nella variabile $\y$ (con costante $L$) se esiste un numero reale $L \geq 0$ tale che per ogni $t\in [a,b]$ e $\y_1,\y_2\in\mathbb{R}^m$ vale
 \[
 \norm{\f(t, \y_1) - \f(t, \y_2)} \leq L\norm{\y_1 - \y_2}.
 \]
-Questa proprietà ricorda un po' le proprietà di buon condizionamento: facendo una piccola perturbazione (assoluta, questa volta) dell'input $\y$, l'output $\f(t,\y)$ varia di al più questa perturbazione moltiplicata per un fattore $L$. Forse avete già visto questa proprietà ad analisi, perché è la stessa che serve per dimostrare l'esistenza di soluzioni di un problema ai valori iniziali~\eqref{cauchy}.
+Questa proprietà ricorda un po' le proprietà di buon condizionamento: facendo una piccola perturbazione (assoluta, questa volta) dell'input $\y$, l'output $\f(t,\y)$ varia di al più questa perturbazione moltiplicata per un fattore $L$. Forse avete già visto questa proprietà ad analisi: è la stessa che si usa per dimostrare l'esistenza di soluzioni di un problema ai valori iniziali~\eqref{cauchy}.
 
 Quando $m=1$ (e quindi al posto delle norme abbiamo dei valori assoluti), un modo di assicurare questa proprietà, per esempio, è provare che la $f$ ha derivata parziale limitata $\abs*{\frac{\partial f}{\partial y}(t,y)} \leq L$ per ogni valore di $t,y$: difatti, il teorema di Lagrange ci assicura che per un certo $\xi$ compreso tra $y_1$ e $y_2$ vale
 \[
 f(t, y_1) - f(t, y_2) = \frac{\partial f}{\partial y}(t,\xi) (y_1 - y_2).
 \]
-
+Abbiamo ora tutto quello che ci serve per enunciare il teorema.
 \begin{theorem}
 Sia dato un problema ai valori iniziali~\eqref{cauchy} con $m=1$. Supponiamo che la funzione $f$ sia Lipschitziana nella $y$ con costante $L$, e che la soluzione $y(t)$ sia di classe $\mathcal{C}^2$ su $[a,b]$. Allora, $\lim_{n\to \infty} E_n = 0$, e più precisamente $E_n = \mathcal{O}(h)$ (cioè, esiste una costante $C>0$ tale che $E_n \leq Ch$).
 \end{theorem}
@@ -6549,7 +6495,7 @@ dove la seconda equazione è uno sviluppo di Taylor. Sottraendo membro a membro 
             & \leq \abs*{y_k - y(t_k)} + h \abs*{f(t_k,y_k) - f(t_k,y(t_k))} + \frac{h^2}{2} \abs*{y''(\xi)}\\
             & \leq e_k + hL e_k + \frac{h^2}{2}C_2 = (1+hL) e_k + \frac{h^2}{2}C_2.
 \end{align*}
-Per semplificare la notazione nei passaggi successivi, poniamo $A = 1+hL$ e $B = \frac{h^2}{2}C_2$; in questo modo la relazione che abbiamo trovato diventa $e_{k+1} \leq A e_k + B$. Possiamo dare una limitazione dell'errore non ricorsiva ragionando per passi successivi: partendo da $e_0 = y_0 - y(0) = 0$, abbiamo
+Per semplificare la notazione nei passaggi successivi, poniamo $A = 1+hL$ e $B = \frac{h^2}{2}C_2$; essi sono due numeri maggiori di zero. La relazione che abbiamo trovato diventa allora $e_{k+1} \leq A e_k + B$. Usando questa relazione, possiamo dare una limitazione a tutti gli $e_k$ a partire da $e_0 = y_0 - y(0) = 0$:
 \begin{align*}
     e_1 &\leq B,\\
     e_2 &\leq Ae_1 + B = (A + 1)B,\\    
@@ -6557,19 +6503,19 @@ Per semplificare la notazione nei passaggi successivi, poniamo $A = 1+hL$ e $B =
     \vdots & \quad\quad\vdots\\
     e_n &\leq (A^{n-1}+ \dots + A^2 + A + 1)B.
 \end{align*}
-Chiaramente tra tutti questi termini il più grande è l'ultimo; quindi vale la disuguaglianza
+Tra tutti i termini a destra dell'uguale, il più grande è l'ultimo; quindi
 \[
 E_n = \max(e_1,e_2,\dots,e_n) \leq (A^{n-1}+ \dots + A^2 + A + 1)B.
 \]
-Vogliamo ora determinare qual è il limite di $(A^{n-1}+ \dots + A^2 + A + 1)B$ quando $n\to\infty$; questo non è immediato, visto che non solo $A$ e $B$ sono funzioni di $h = \frac{b-a}{n}$, ma anche il numero di termini nella somma dipende da $n$. Cominciamo col semplificare la quantità
+Non è immediato calcolare cosa succede alla quantità $(A^{n-1}+ \dots + A^2 + A + 1)B$ quando $n\to\infty$: non solo $A$ e $B$ sono funzioni di $h = \frac{b-a}{n}$, ma anche il numero di termini nella somma dipende da $n$. Cominciamo applicando la formula per la somma di una successione geometrica
 \[
-    (A^{n-1}+ \dots + A^2 + A + 1) = \frac{A^n-1}{A-1} = \frac{(1+hL)^n-1}{1+hL-1} = \frac{\left(1+\frac{(b-a)L}{n}\right)^n-1}{hL}.
+    A^{n-1}+ \dots + A^2 + A + 1 = \frac{A^n-1}{A-1} = \frac{(1+hL)^n-1}{1+hL-1} = \frac{\left(1+\frac{(b-a)L}{n}\right)^n-1}{hL}.
 \]
 Riconosciamo di nuovo la possibilità di applicare il limite notevole
 \[
     \lim_{n\to \infty} \left(1+\frac{x}{n}\right)^n = e^{x}.
 \]
-Nei corsi di analisi probabilmente avete anche dimostrato che questo limite tende a $e^{x}$ \emph{dal basso}: si ha per ogni $n$
+Nei corsi di analisi forse avete dimostrato che questo limite tende a $e^{x}$ \emph{dal basso}: quindi si ha per ogni $n$
 \[
     \left(1+\frac{(b-a)L}{n}\right)^n \leq e^{(b-a)L}.
 \]
@@ -6580,45 +6526,91 @@ E_n \leq (A^{n-1}+ \dots + A^2 + A + 1)B \leq \frac{e^{(b-a)L}-1}{hL} \frac{h^2}
 Le quantità $C_2, L, b-a$ sono costanti che non dipendono da $n$, quindi possiamo affermare che $E_n = \mathcal{O}(h)$.
 \end{proof}
 
-\paragraph{Metodi generali a un passo}
+\paragraph{Metodo di Eulero implicito}
+Il metodo di Eulero esplicito non è l'unico metodo per risolvere equazioni differenziali; anzi, ce ne sono molti altri, con caratteristiche e velocità di convergenza diverse. Ne vediamo subito un altro.
 
-In generale possiamo scrivere un metodo a un passo come
+Facendo invece uno sviluppo di Taylor con centro in $t_{k+1}$, abbiamo
+\begin{equation} \label{euleroimp_taylor}
+    \y(t_k) = \y(t_{k+1}) + \underbrace{\y'(t_{k+1})}_{=\f(t_{k+1}, \y(t_{k+1}))}\underbrace{(t_k - t_{k+1})}_{=-h} + \mathcal{O}(h^2),    
+\end{equation}
+Come nel metodo di Eulero esplicito, in questa relazione rimpiazziamo i valori esatti $\y(t_k)$, $\y(t_{k+1})$ con le loro approssimazioni $\y_k, \y_{k+1}$ e trascuriamo il termine di resto $\mathcal{O}(h^2)$, e otteniamo
+\begin{equation} \label{euleroimplicito}
+    \y_{k+1} = \y_k + h \f(t_{k+1}, \y_{k+1}).
+\end{equation}
+Riscritta in questo modo, la formula è molto simile a quella del metodo di Eulero esplicito: l'unica cosa che cambia sono gli argomenti della $\f$, che sono $t_{k+1}, \y_{k+1}$ al posto di $t_{k}, \y_{k}$. Questa differenza ha una conseguenza importante però: la $\y_{k+1}$ compare anche al secondo termine, quindi non possiamo calcolare direttamente $\y_{k+1}$ a partire da $\y_k$: ci servirebbe conoscere già $\y_{k+1}$ per calcolare il termine di destra della~\eqref{euleroimplicito}. L'equazione \eqref{euleroimplicito} è un'equazione che definisce \emph{implicitamente} $\y_{k+1}$: è necessario risolverla per calcolare $\y_{k+1}$. 
+
+Per alcune equazioni differenziali, questa equazione è semplice da risolvere. Per esempio, consideriamo il problema test~\eqref{testproblem}: si ha
+\[
+    y_{k+1} = y_k + h\lambda y_{k+1};
+\]
+questa è un'equazione di grado 1 nella $y_{k+1}$; risolvendola otteniamo
+\[
+y_{k+1} = \frac{1}{1-h\lambda} y_k.
+\]
+In generale, però, la~\eqref{euleroimplicito} è un'equazione non lineare, o un sistema di equazioni non lineari, nell'incognita $\y_{k+1}$, e ci servono gli algoritmi che abbiamo studiato all'inizio del corso per risolverla. Possiamo per esempio vedere la~\eqref{euleroimplicito} come un'equazione di punto fisso: per ogni $k$ fissato generiamo una successione
+\[
+\z_0 = \y_k, \quad \z_{j+1} = \y_k + h \f(t_{k+1}, \z_j), \quad j=0,1,2,\dots
+\]
+che (sperabilmente) converge a una soluzione $\lim_{j\to\infty} \z_j = \y_{k+1}$. Oppure possiamo utilizzare il metodo di Newton. 
+
+Il \emph{metodo di Eulero implicito} quindi consiste nel risolvere queste equazioni una dopo l'altra:
+\begin{align*}
+    \y_0 & \quad \text{dato},\\
+    \y_1 &\quad \text{Calcolato risolvendo $\y_1 = \y_0 + h \f(t_1,\y_1)$},\\
+    \y_2 &\quad \text{Calcolato risolvendo $\y_2 = \y_1 + h \f(t_2,\y_2)$},\\
+    \vdots& \quad \vdots\\
+    \y_n &\quad \text{Calcolato risolvendo $\y_n = \y_{n-1} + h \f(t_n,\y_n)$}.\\
+\end{align*}
+Il costo computazionale è quello di risolvere $n$ sistemi di $m$ equazioni in altrettante incognite; non possiamo dire nulla di più preciso senza sapere l'algoritmo che usiamo per farlo, ma il costo sarà quasi sempre superiore a quello del metodo di Eulero esplicito.
+
+\paragraph{Metodo dei trapezi}
+Possiamo ottenere un altro metodo utilizzando una strada diversa per approssimare la $\y(t_{k+1})$. Possiamo scrivere la relazione
+\[
+\y(t_{k+1}) = \y(t_k) + \int_{t_k}^{t_{k+1}} \y'(t) dt = \y(t_k) + \int_{t_k}^{t_{k+1}} \f(t,\y(t)) dt,
+\]
+visto che $\y(t)$ è la primitiva di $\y'(t) = f(t,\y(t))$. Ora approssimiamo questo integrale utilizzando la formula dei trapezi semplice (1 solo sottointervallo):
+\begin{equation} \label{trapezi_taylor}
+    \y(t_{k+1}) = \y(t_k) + \int_{t_k}^{t_{k+1}} \f(t,\y(t)) dt = \y(t_k) + \frac{h}{2}(\f(t_k,\y(t_k)) + \f(t_{k+1},\y(t_{k+1}))) + \mathcal{O}(h^3).
+\end{equation}
+Come già fatto per ottenere gli altri metodi, rimpiazziamo i valori esatti $\y(t_k)$, $\y(t_{k+1})$ con le loro approssimazioni $\y_k, \y_{k+1}$ e trascuriamo il termine di resto, che questa volta è  $\mathcal{O}(h^3)$ anziché $\mathcal{O}(h^2)$. In questo modo otteniamo
+\begin{equation} \label{mettrapezi}
+    \y_{k+1} = \y_k + \frac{h}{2}\left(\f(t_k,\y(t_k)) + \f(t_{k+1},\y(t_{k+1}))\right).    
+\end{equation}
+È interessante notare che in questa formula il termine a destra dell'uguale è la media tra quelli dei metodi di Eulero esplicito e implicito. 
+
+Anche il metodo dei trapezi è un metodo implicito. Come nel metodo di Eulero implicito, quindi, ad ogni passo risolviamo la~\eqref{mettrapezi} per calcolare nell'ordine $\y_1,\y_2,\dots,\y_n$.
+
+\paragraph{Metodi generali a un passo}
+Tutti i metodi che abbiamo visto finora sono \emph{metodi a un passo}: per calcolare il valore di $\y_{k+1}$ ci basta conoscere il valore di $\y_{k}$ (oltre alla sequenza $t_0,t_1,\dots,t_n$). In particolare, nelle formule \emph{non} compaiono i valori ai passi precedenti $\y_{k-1}, \y_{k-2},\dots$.
+
+Scriviamo una formula generale per un metodo a un passo come
 \begin{equation} \label{metodoaunpasso}
     \y_{k+1} = \y_k + h\Phi(t_k,\y_k)    
 \end{equation}
-per un'opportuna funzione $\Phi$: anche se nella sua espressione compaiono $t_{k+1},\y_{k+1}$, ecc., possiamo comunque considerarla come una funzione di quei soli due argomenti, perché il valore $\y_{k+1}$ si può calcolare a partire dai soli $t_k$ e $\y_k$ (conoscendo il valore di $h$ e l'espressione per $\f$); non serve conoscere altre quantità come per esempio il valore di $\y_{k-1}$.
+per un'opportuna funzione $\Phi$. Anche se negli esempi visti compaiono $t_{k+1},\y_{k+1}$ a destra dell'uguale, possiamo comunque considerare $\Phi(t_k,\y_k)$  come una funzione di quei soli due argomenti, perché il valore $\y_{k+1}$ viene calcolato (eventualmente risolvendo equazioni) a partire dai soli dati $t_k$ e $\y_k$.
 
-Vogliamo dare un risultato generale di convergenza per questi metodi. Per questo ci serve introdurre alcune definizioni. Innanzitutto, diciamo che un metodo è \emph{convergente di ordine $p$} (per un qualche $p>0$) se $E_n = \mathcal{O}(h^p)$; quindi per esempio più sopra abbiamo dimostrato che il metodo di Eulero esplicito è convergente di ordine $1$.
+Vogliamo dare un risultato generale di convergenza per questi metodi. Per questo ci serve introdurre alcune definizioni. Innanzitutto, diciamo che un metodo è \emph{convergente di ordine $p$} (per un qualche $p>0$) se l'errore $E_n$ definito nella~\eqref{globalerror} è tale che $E_n = \mathcal{O}(h^p)$; quindi per esempio più sopra abbiamo dimostrato che il metodo di Eulero esplicito è convergente di ordine $1$.
 
-Oltre all'errore globale $E_n$ definito più sopra, definiamo anche l'\emph{errore locale di troncamento} come
+Inoltre, definiamo anche l'\emph{errore locale di troncamento} come
 \[
 T_n = \max_{k=0,1,\dots,n-1} \norm{\boldsymbol{\tau}_k}, \quad \boldsymbol{\tau}_k = \y(t_{k+1}) - \y(t_k) - h\Phi(t_k, \y(t_k)) ,
 \]
-cioè la differenza tra il valore esatto della soluzione $\y(t_{k+1})$ e il valore $\y(t_k) + h\Phi(t_k, \y(t_k))$ calcolato tramite un passo dell'algoritmo a partire dal valore esatto $\y(t_k)$. Abbiamo già incontrato questa quantità nella derivazione dei tre metodi che abbiamo visto: è il termine $\mathcal{O}(h^2)$ che compare nelle equazioni~\eqref{euleroesp_taylor} e~\eqref{euleroimp_taylor}, e il termine $\mathcal{O}(h^3)$ che compare nella~\eqref{trapezi_taylor}.
+cioè la differenza tra il valore esatto della soluzione $\y(t_{k+1})$ e il valore $\y(t_k) + h\Phi(t_k, \y(t_k))$ calcolato eseguendo un passo dell'algoritmo a partire dal valore esatto $\y(t_k)$. Abbiamo già incontrato questa quantità nella derivazione dei tre metodi che abbiamo visto: è il termine $\mathcal{O}(h^2)$ che compare nelle equazioni~\eqref{euleroesp_taylor} e~\eqref{euleroimp_taylor}, e il termine $\mathcal{O}(h^3)$ che compare nella~\eqref{trapezi_taylor}, e che abbiamo trascurato per ottenere le formule~\eqref{euleroesplicito}, \eqref{euleroimplicito} e~\eqref{mettrapezi}.
 
-Un metodo si dice \emph{consistente di ordine $p$} se $T_n = \mathcal{O}(h^{p+1})$ nel limite quando il numero di passi tende a $n\to \infty$ (e quindi $h \to 0$). La logica dietro a questa definizione è la stessa dietro a quella delle formule per l'errore nelle formule di integrazione: visto che stiamo considerando un intervallo di lunghezza $h$, ci aspettiamo di avere un fattore pari alla lunghezza $h$ dell'intervallo nella formula dell'errore, e quindi per definire l'ordine consideriamo solo l'altro fattore: diciamo che l'ordine di un metodo è $p$ se la distanza tra $\y(t_{k+1})$ e $\y(t_k) - h\Phi(t_k, \y(t_k))$ si scrive nella forma $h \cdot \mathcal{O}(h^p)$.
+Un metodo si dice \emph{consistente di ordine $p$} se $T_n = \mathcal{O}(h^{p+1})$ nel limite quando il numero di passi tende a $n\to \infty$ (e quindi $h \to 0$). Il motivo per cui c'è un $p+1$ in questa definizione è lo stesso già visto parlando di formule di integrazione: in queste formule stiamo considerando un intervallo $[t_k,t_{k+1}]$, quindi mettiamo a fattore la sua lunghezza $h$ e scriviamo $T_n = h \cdot \mathcal{O}(h^p)$. In particolare, quindi, i metodi di Eulero esplicito e implicito sono consistenti di ordine $p=1$ (visto che abbiamo trascurato un resto di ordine $\mathcal{O}(h^2)$), mentre il metodo dei trapezi è consistente di ordine $p=2$ (visto che abbiamo trascurato un resto di ordine $\mathcal{O}(h^3)$).
 
-Queste definizioni si applicano quando abbiamo un'equazione differenziale con soluzione $\y(t)$ sufficientemente regolare; per esempio, ci serve avere una funzione di classe almeno $\mathcal{C}^2$ per scrivere la~\eqref{euleroesp_taylor}.
-
-Il metodo di Eulero esplicito è consistente di ordine $1$; difatti abbiamo ottenuto
-\[
-\y(t_{k+1}) = \y(t_k) + \y'(t_k)h + \mathcal{O}(h^2),
-\]
-quindi
-\[
-\norm*{\y(t_{k+1}) - \y(t_k) - h \f(t_k, \y(t_k))} = \mathcal{O}(h^2) = h \cdot \mathcal{O}(h^1).
-\]
-Stessa cosa per il metodo di Eulero implicito. Invece il metodo dei trapezi è consistente di ordine $2$.
+Notiamo anche che per ottenere questi ordini di consistenza abbiamo usato (senza menzionarlo) il fatto che la soluzione $\y(t)$ dell'equazione differenziale fosse sufficientemente regolare: in particolare, per scrivere gli sviluppi di Taylor~\eqref{euleroesp_taylor} e~\eqref{euleroimp_taylor} ci serve che $\y(t)$ sia di classe $\mathcal{C}^2$, mentre per applicare la formula dell'errore del metodo dei trapezi in~\eqref{trapezi_taylor} ci serve che $\y'$ sia di classe $\mathcal{C}^2$, cioè che $\y$ sia di classe $\mathcal{C}^3$.
 
 \paragraph{Convergenza dei metodi a un passo}
-Vale il seguente risultato. Non lo dimostriamo, ma la dimostrazione è simile a quella che abbiamo visto sopra per il metodo di Eulero esplicito.
+Vale il seguente risultato. Non lo dimostriamo: la dimostrazione è simile a quella che abbiamo visto sopra per il metodo di Eulero esplicito, ma con qualche complicazione in più.
 \begin{theorem}
-Supponiamo di avere un metodo a un passo in cui la funzione $\Phi(t,\y)$ sia continua in $[a,b] \times \mathbb{R}^m$ e Lipschitziana nella $\y$, con una costante $L$ che non dipende da $h$.
-Allora, un metodo è convergente di ordine~$p$ se e solo se è consistente di ordine~$p$.
+    Supponiamo di avere un metodo a un passo in cui la funzione $\Phi(t,\y)$ sia continua in $[a,b] \times \mathbb{R}^m$ e Lipschitziana nella $\y$, con una costante $L$ che non dipende da $h$. Applichiamo questo metodo a un problema ai valori iniziali~\eqref{cauchy} in cui la soluzione $\y(t)$ è una funzione di classe $\mathcal{C}^{p+1}$. Allora, il metodo è convergente di ordine~$p$ se e solo se è consistente di ordine~$p$.
 \end{theorem}
+In particolare, quindi, il metodo dei trapezi è convergente di ordine 2, a differenza dei due metodi di Eulero. Si applicano considerazioni simili a quelle che abbiamo visto per i metodi di integrazione: quando raddoppiamo il numero di intervalli $n$, l'errore viene (approssimativamente) diviso per un fattore $2^p$, cioè $4$ per il metodo dei trapezi e $2$ per i due metodi di Eulero. In particolare, nel metodo dei trapezi l'errore tende a zero molto più velocemente al crescere di $n$.
 
+\paragraph{Metodi di Runge--Kutta} I tre che abbiamo visto non sono gli unici metodi possibili per risolvere equazioni differenziali. È possibile ottenere metodi con un ordine $p$ ancora più grande facendo operazioni più complicate: introduciamo valori intermedi tra $\y_k$ e $\y_{k+1}$, interpoliamo, approssimiamo, facciamo sviluppi di Taylor. Le formule risultanti che legano $\y_k$ a $\y_{k+1}$ diventano più complicate.
 
-\paragraph{Metodi di Runge--Kutta} I metodi di Runge--Kutta sono una classe più generale di metodi a un passo (quindi definiti da una $\Phi(t_k,\y_k)$ come nella~\eqref{metodoaunpasso}). Avendo una maggiore quantità di parametri, essi possono raggiungere ordini di consistenza e convergenza maggiori. Un metodo di Runge--Kutta si definisce tramite parametri che vengono convenzionalmente raccolti in una tabella, detta \emph{tavola} (o \emph{tableau}) \emph{di Butcher}:
+Due matematici tedeschi, Runge e Kutta, hanno introdotto una notazione generale per indicare una vasta famiglia di metodi a un passo della forma~\eqref{metodoaunpasso}. Un metodo di Runge--Kutta si definisce tramite parametri che vengono convenzionalmente raccolti in una tabella, detta \emph{tavola} (o \emph{tableau}) \emph{di Butcher}:
 \[
 \begin{array}{c|cccc}
 c_1 & a_{11} & a_{12} & \dots & a_{1s}\\
@@ -6708,9 +6700,9 @@ e per il metodo dei trapezi $s=2$ (difatti ci sono due diverse valutazioni di fu
 & \frac12 & \frac12
 \end{array}.
 \]
-Per derivare le tavole degli ultimi due metodi abbiamo dovuto risostituire la relazione finale per scrivere il termine $\y_{k+1}$ che compare dentro $\mathbf{f}_{k+1}$ nella forma $\y_k + h(\dots)$.
+(Esercizio: espandere queste tre tavole di Butcher, per confermare, dopo aver fatto alcune sostituzioni, che i metodi che producono sono proprio quelli.)
 
-Nella pratica, i metodi di Runge--Kutta sono usati con scelte particolari dei coefficienti fatte in modo da ottenere un alto ordine di consistenza (e quindi di convergenza). Per esempio Matlab utilizza in una delle sue funzioni per risolvere equazioni differenziali (\lstinline{ode45}) un metodo con tavola di Butcher
+Nella pratica, i metodi di Runge--Kutta sono usati con scelte particolari dei coefficienti fatte in modo da ottenere un alto ordine di consistenza (e quindi di convergenza). Per esempio Matlab utilizza in una delle sue funzioni per risolvere equazioni differenziali (\lstinline{ode45}) il metodo con tavola di Butcher
 \[
 \begin{array}{c|ccccccc}
     0\\
@@ -6725,12 +6717,13 @@ Nella pratica, i metodi di Runge--Kutta sono usati con scelte particolari dei co
 %    & \frac{5179}{57600} & 0 & \frac{7571}{16695} & \frac{393}{640} & -\frac{92097}{339200} & \frac{187}{2100} & \frac{1}{40}
 \end{array},
 \]
-che ha $s=7$ stadi e ordine di convergenza $p=5$ (\emph{metodo di Dormand--Prince}).
+(\emph{metodo di Dormand--Prince}), che ha $s=7$ stadi e ordine di convergenza $p=5$.
 
-Esistono molte altre possibili scelte dei coefficienti; si veda per esempio \href{https://en.wikipedia.org/wiki/List_of_Runge%E2%80%93Kutta_methods}{questa lista} su Wikipedia.
+Esistono molti altri possibili metodi definiti da altre scelte dei coefficienti; si veda per esempio \href{https://en.wikipedia.org/wiki/List_of_Runge%E2%80%93Kutta_methods}{questa lista} su Wikipedia.
+
+\section{Stiffness e stabilità}
 
 \paragraph{Problemi stiff}
-
 Il risultato di convergenza che abbiamo visto ci dice cosa succede al limite $h \to 0$; però ci sono differenze importanti tra un metodo e l'altro che riguardano quello che succede con un valore \emph{finito} di $h$. In particolare, in diversi esperimenti numerici, riducendo il numero di passi $n$ il metodo di Eulero esplicito produce sequenze $\y_k$ che cominciano a oscillare, e poi riducendo ancora $n$ assumono valori molto grandi, anche quando la soluzione vera dell'equazione differenziale è una funzione monotona. Vediamo un esempio in Figura~\ref{fig: esempio Eulero esplicito problema stiff}.
 
 \begin{figure}
@@ -7187,7 +7180,7 @@ Il risultato di convergenza che abbiamo visto ci dice cosa succede al limite $h 
 \caption{Metodo di Eulero esplicito su $\mathbf{y}' = -\begin{bsmallmatrix}101 & 100\\ 100 & 100\end{bsmallmatrix}\mathbf{y}$, prima componente, con diversi valori di $n$.} \label{fig: esempio Eulero esplicito problema stiff}
 \end{figure}
 
-Un modo per investigare cosa succede è attraverso il ``problema test'', \eqref{testproblem}. Prendiamo un problema test con $\lambda < 0$; la sua soluzione esatta $y(t) = e^{\lambda t}$ è decrescente e ha $\lim_{t\to+\infty} y(t) = 0$. Applicando il metodo di Eulero esplicito a questo problema, come abbiamo già visto, otteniamo $y_k = (1+h\lambda)^k$. Se $\lambda < -\frac{2}{h}$, abbiamo $1+h\lambda < -1$, quindi il metodo produce iterate $y_k$ che diventano sempre più grandi in valore assoluto al crescere di $k$, e magari oscillano con segni alterni. Il loro comportamento quindi è completamente diverso da quello della soluzione esatta, che converge a $0$ quando $t\to\infty$. Questo succede quando scegliamo un passo $h$ troppo grande, e la limitazione esatta dipende dal valore di $\lambda$: più grande è $\lambda$, più piccolo dev'essere $h$. 
+Un modo per investigare cosa succede è attraverso il problema test \eqref{testproblem}. Prendiamo un problema test con $\lambda < 0$; la sua soluzione esatta $y(t) = e^{\lambda t}$ è decrescente e ha $\lim_{t\to+\infty} y(t) = 0$. Applicando il metodo di Eulero esplicito a questo problema, come abbiamo già visto, otteniamo $y_k = (1+h\lambda)^k$. Se $\lambda < -\frac{2}{h}$, abbiamo $1+h\lambda < -1$, quindi il metodo produce iterate $y_k$ che diventano sempre più grandi in valore assoluto al crescere di $k$, e magari oscillano con segni alterni. Il loro comportamento quindi è completamente diverso da quello della soluzione esatta, che è decrescente. Questo succede quando scegliamo un passo $h$ troppo grande, e la limitazione esatta dipende dal valore di $\lambda$: più grande è $\lambda$, più piccolo dev'essere $h$. 
 
 % Notiamo però anche che se $\lambda$ è negativo e molto grande la funzione $y(t) = e^{\lambda t}$ tende a zero molto rapidamente. Potremmo quindi pensare che la ``scala'' di $h$ sia dettata dal grafico della funzione, in un qualche senso.
 
@@ -7212,17 +7205,14 @@ Un modo per investigare cosa succede è attraverso il ``problema test'', \eqref{
 % \]
 % con $\lambda_1 < \lambda_2 < \lambda_3 < 0$: la norma $\norm{\y(t)}$ tende a zero come l'esponente più vicino a zero $e^{\lambda_3 t}$, ma il passo massimo che possiamo scegliere dipende dall'esponente più lontano da zero $\lambda_1$. Quindi per approssimare la soluzione senza oscillazioni catastrofiche siamo costretti a scegliere per un passo molto piccolo rispetto alla scala del problema.
 
-Per problemi più complessi del problema test, diventa complicato fare un'analisi esatta come questa, ma possiamo comunque affermare qualcosa sul loro comportamento. Esistono problemi per cui il metodo di Eulero esplicito (e con lui molti altri metodi) produce successioni che hanno oscillazioni spurie e divergono, a meno che la scelta del passo sia molto piccola; questi si chiamano \emph{problemi stiff}, o in italiano \emph{rigidi}. Una definizione precisa è complicata; in generale questo fenomeno è associato a:
+Per problemi più complessi del problema test, diventa complicato fare un'analisi come questa, ma possiamo comunque affermare qualcosa sul loro comportamento. Esistono problemi per cui il metodo di Eulero esplicito (e con lui molti altri metodi) produce successioni che hanno oscillazioni spurie e divergono, a meno che la scelta del passo sia molto piccola; questi si chiamano \emph{problemi stiff}, o in italiano \emph{rigidi}. Una definizione precisa è complicata: a differenza del mal condizionamento di sistemi lineari, la stiffness di un problema non è un fenomeno semplice da  quantificare e misurare con un numero. In generale la stiffness si verifica in problemi con caratteristiche come queste:
 \begin{itemize}
     \item componenti della soluzione $\y$ che hanno improvvisi cambiamenti (come la funzione del nostro esempio in Figura~\ref{fig: esempio Eulero esplicito problema stiff}, che ha una prima parte con una discesa molto ripida e poi una con pendenza minore);
     \item fenomeni fisici che avvengono a diverse scale di tempi;
     \item funzioni del tipo $\mathbf{f}(t,\y)=A\y$ (lineari nella $\y$) con una matrice $A$ mal condizionata, 
     \item funzioni $\mathbf{f}(t,\y)$ che non sono lineari nella $\y$, ma la loro matrice Jacobiana $\frac{\partial \mathbf{f}}{\partial \mathbf{y}}$ (che ne dà un'approssimazione con una funzione lineare) è mal condizionata.
 \end{itemize}
-A differenza del mal condizionamento di sistemi lineari, la ``stiffness'' di un problema non è un fenomeno che riusciamo a quantificare esattamente e misurare con un numero.
-
-La presenza di questi fenomeni dipende dal metodo scelto; in particolare i metodi impliciti sembrano esenti dal problema; possiamo vedere per esempio il metodo di Eulero implicito in Figura~\ref{fig: esempio Eulero implicito problema stiff}. Anche se l'approssimazione della soluzione non è perfetta, comunque non ci sono oscillazioni e divergenze che rendono completamente inaccurato il risultato ottenuto con $n$ piccolo.
-
+Queste oscillazioni non sono presenti solo per il metodo di Eulero esplicito, ma anche per molti altri metodi, inclusi quelli usati all'interno di Matlab. Non tutti, però: in particolare, molti metodi impliciti sembrano esenti dal problema. Vediamo per esempio in Figura~\ref{fig: esempio Eulero implicito problema stiff} il comportamento del metodo di Eulero implicito sullo stesso problema di esempio: anche se l'approssimazione della soluzione non è perfetta, non ci sono oscillazioni e divergenze che rendono completamente inaccurato il risultato ottenuto quando $n$ è piccolo.
 \begin{figure}
 \begin{center}
 \begin{tikzpicture}
