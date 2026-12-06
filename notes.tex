@@ -6255,7 +6255,8 @@ Il metodo di Cavalieri--Simpson richiede di valutare la funzione $f$ in $2n+1$ p
 
 Questo trucco per ridurre il numero di valutazioni si può applicare non solo per la formula dei trapezi e di Cavalieri--Simpson, ma tutte le volte che una formula di integrazione semplice include come nodi i due estremi dell'intervallo di valutazione $x_k$ e $x_{k+1}$. Le formule che soddisfano questa proprietà sono dette \emph{chiuse} (per analogia con gli intervalli chiusi, che includono gli estremi).
 
-\paragraph{Stima dell'errore per le formule composite} Sia $n$ un intero pari. Applicando una formula di integrazione composita con ordine di convergenza $p$ prima con $n$ intervalli e poi con $n/2$ sottointervalli, ci aspettiamo quindi che
+\section{Stima dell'errore} \label{sec:integrazione_stima_errore}
+Sia $n$ un intero pari. Applicando una formula di integrazione composita con ordine di convergenza $p$ prima con $n$ intervalli e poi con $n/2$ sottointervalli, ci aspettiamo quindi che
 \[
     \tilde{I}_n = I + e_n, \quad \tilde{I}_{n/2} = I + e_{n/2} \approx I + 2^{p}e_n.
 \]
@@ -7413,11 +7414,20 @@ Quindi in presenza di un problema stiff è solitamente meglio usare un metodo im
 
 Vediamo ora un'altra famiglia di metodi, i \emph{metodi a più passi} (o \emph{multistep} in inglese). In particolare ci concentriamo sui \emph{metodi lineari a più passi}.
 
-L'idea è la seguente: i metodi di Runge--Kutta ci consentono di ottenere metodi con alto ordine di convergenza, ma al costo di avere $s>1$ valutazioni della $\mathbf{f}$ all'interno di ogni passo $k$. Possiamo però ottenere ordini più alti a costo computazionale minore con un'altra strategia: quella di riutilizzare anche i valori precedenti già calcolati di $\y_{k-1}, \y_{k-2}, \dots$ e $\f_{k-1},\f_{k-2},\dots$ per ottenere una migliore approssimazione. Per esempio, vedremo che il metodo
+L'idea è la seguente: i metodi di Runge--Kutta ci consentono di ottenere metodi con alto ordine di convergenza, ma al costo di avere $s>1$ valutazioni della $\mathbf{f}$ all'interno di ogni passo $k$. Possiamo però ottenere ordini più alti a costo computazionale minore con un'altra strategia: quella di riutilizzare anche i valori precedenti già calcolati di $\y_{k-1}, \y_{k-2}, \dots$ e $\f(t_{k-1},\y_{k-1})$, $\f(t_{k-2},\y_{k-2}), \dots$. (Nel seguito, definiamo $\f_\ell:=\f(t_\ell,\y_\ell)$, per brevità.) Per esempio, consideriamo il metodo
 \begin{equation} \label{ab2}
-    \y_{k+2} = \y_{k+1} + h\left(\frac32 \f_{k+1} - \frac12 \f_k\right)    
+    \y_{k+2} = \y_{k+1} + h\left(\frac32 \f_{k+1} - \frac12 \f_k\right).
 \end{equation}
-ha ordine $p=2$. Se supponiamo di avere a disposizione \emph{due} valori iniziali $\y_0, \y_1$, anziché uno solo, possiamo usare la~\eqref{ab2} per $k=0,1,2,\dots$ per calcolare tutti i valori successivi con un errore locale di troncamento migliore del metodo di Eulero (ordine 2 anziché 1), mantenendone comunque il costo di una sola nuova valutazione della $\f$ per passo.
+Se supponiamo di avere a disposizione \emph{due} valori iniziali $\y_0, \y_1$, anziché uno solo, possiamo usare la~\eqref{ab2} per $k=0,1,2,\dots$ per calcolare tutti i valori successivi:
+\begin{align*}
+    \y_0 &\quad \text{dato}, & \f_0 &= \f(t_0,\y_0),\\
+    \y_1 &\quad \text{dato?} & \f_1 &= \f(t_1,\y_1),\\ 
+    \y_2 &= \y_1 +h(\frac32 \f_1 - \frac12 \f_0), & \f_2 &= \f(t_2,\y_2), \\
+    \y_3 &= \y_2 +h(\frac32 \f_2 - \frac12 \f_1), & \dots \\
+    \vdots & \quad \vdots\\
+    \y_n &= \y_{n-1} +h(\frac32 \f_{n-1} - \frac12 \f_{n-2}). \\
+\end{align*}
+In totale, lungo l'algoritmo stiamo calcolando la $\f$ in $n$ valori diversi, esattamente come nel metodo di Eulero esplicito. Vedremo che (se scegliamo $\y_1$ opportunamente) questo metodo ha ordine di convergenza $p=2$, quindi migliore del metodo di Eulero a parità di costo.
 
 In generale, definiamo un \emph{metodo lineare a $s$ passi} con una formula del tipo
 \begin{equation} \label{linearmultistep}
@@ -7425,13 +7435,7 @@ In generale, definiamo un \emph{metodo lineare a $s$ passi} con una formula del 
 \end{equation}
 dove abbiamo posto $\f_i := \f(t_i, \y_i)$ come già fatto in passato, per un'opportuna scelta delle costanti reali $\alpha_i, \beta_i$. Per evitare casi degeneri, supponiamo che $\alpha_0,\beta_0$ non siano entrambi nulli, così come $\alpha_s$ e $\beta_s$. Se $\beta_s=0$, allora possiamo calcolare esplicitamente $\y_{k+s}$, e il metodo si dice \emph{esplicito}; altrimenti il metodo si dice \emph{implicito} e abbiamo bisogno di un algoritmo per risolvere l'equazione~\eqref{linearmultistep} ad ogni passo $k$.
 
-\paragraph{Scelta dei valori iniziali} Per poter applicare il metodo~\eqref{linearmultistep}, abbiamo bisogno di opportuni valori iniziali $\y_1,\y_2,\dots, \y_{s-1}$, in aggiunta a $\y_0$. Questi non sono tra i dati iniziali del problema, quindi vanno calcolati in qualche modo. Solitamente si utilizza un metodo a un passo per calcolarli; quindi ogni metodo a più passi ha bisogno di essere ``inizializzato'' calcolando questi primi valori tramite un opportuno metodo a un passo.
-
-Diciamo che un modo di scegliere questi valori iniziali è un'inizializzazione consistente di ordine $p$ se
-\[
-\y_k = \y(t_k) + \mathcal{O}(h^p), \quad k=1,2,\dots,s-1.
-\]
-Il modo più facile di inizializzare un metodo a più passi è di usare $s-1$ iterazioni di un metodo a un passo. Ma attenzione: questo metodo dev'essere di ordine $p$.
+\paragraph{Scelta dei valori iniziali} Per poter applicare il metodo~\eqref{linearmultistep}, abbiamo bisogno di opportuni valori iniziali $\y_1,\y_2,\dots, \y_{s-1}$, in aggiunta a $\y_0$. Questi non sono tra i dati iniziali del problema, quindi vanno calcolati in qualche modo. Un metodo a più passi ha bisogno di essere \emph{inizializzato} calcolando questi primi valori tramite un metodo diverso: per esempio, un metodo a un passo.
 
 Quindi la struttura generale di un metodo a più passi è la seguente:
 \begin{center}
@@ -7457,7 +7461,7 @@ Quindi la struttura generale di un metodo a più passi è la seguente:
     $ & calcolati risolvendo $\sum_{j=0}^s \alpha_j \y_{k+j} = h\sum_{j=0}^s \beta_j \f_{k+j}$ \\
 \end{tabular}
 \end{center}
-Il costo computazionale per ogni passo (a parte i pochi passi iniziali) è quello di risolvere $\sum_{j=0}^s \alpha_j \y_{k+j} = h\sum_{j=0}^s \beta_j \f_{k+j}$: quindi per un metodo esplicito dobbiamo valutare la funzione $\f$ una volta in un punto nuovo $\f_{k+s}$(tutti gli altri valori $\f_{k},\dots,\f_{k+s-1}$ sono già stati calcolati nei passi precedenti!); invece per un metodo implicito dobbiamo risolvere un'equazione che coinvolge il valore della $\f$ in un punto nuovo.
+Il costo computazionale per ogni passo (a parte i pochi passi iniziali) è quello di risolvere $\sum_{j=0}^s \alpha_j \y_{k+j} = h\sum_{j=0}^s \beta_j \f_{k+j}$. In particolare, per un metodo esplicito valutiamo la funzione $\f$ \emph{una} volta in un punto nuovo $\f_{k+s}$:tutti gli altri valori $\f_{k},\dots,\f_{k+s-1}$ sono già stati calcolati nei passi precedenti. Invece per un metodo implicito dobbiamo risolvere un'equazione che coinvolge il valore della $\f$ in un solo punto nuovo.
 
 \paragraph{Famiglie di metodi} Ci sono diverse famiglie di metodi lineari a più passi: tra queste i \emph{metodi di Adams--Bashforth} (tra cui ricade anche il nostro primo esempio~\eqref{ab2}), espliciti, e i \emph{metodi di Adams--Moulton} e le \emph{Backward differentiation formulas (BDF)}, entrambi impliciti. Per esempio, i primi metodi della famiglia BDF sono
 \begin{align*}
@@ -7467,21 +7471,19 @@ Il costo computazionale per ogni passo (a parte i pochi passi iniziali) è quell
 \end{align*}
 e i successivi sono fatti in modo simile, con un solo valore $\beta_s\neq 0$ a destra dell'uguale e opportune combinazioni lineari delle $\y_{k+j}$ a sinistra.
 
-In tutti questi metodi, i valori numerici dei coefficienti sono stati scelti in modo da assicurare l'ordine di convergenza $p$ il più alto possibile.
+In tutti questi metodi, i valori numerici dei coefficienti sono stati studiati e scelti in modo da assicurare l'ordine di convergenza $p$ il più alto possibile.
 
 Per altri metodi, potete vedere per esempio \url{https://en.wikipedia.org/wiki/Linear_multistep_method} e \url{https://en.wikipedia.org/wiki/Backward_differentiation_formula}.
 
 \paragraph{Consistenza e convergenza}
 
-Come nei metodi a un passo, definiamo l'\emph{errore locale di troncamento}
+Similmente a quanto fatto nei metodi a un passo, definiamo l'\emph{errore locale di troncamento}
 \[
 \boldsymbol{\tau}_k = \sum_{j=0}^s \alpha_j \y(t_{k+j}) - h\sum_{j=0}^s \beta_j \f(t_{k+j}, \y(t_{k+j})),
 \]
-cioè, la quantità che otteniamo come ``resto'' se al posto di $\y_k,\dots,\y_{k+s}$ sostituiamo i valori esatti della funzione soluzione $\y(t_k), \dots, \y(t_{k+s})$.
+cioè, la quantità che otteniamo come ``resto'' se al posto di $\y_k,\dots,\y_{k+s}$ sostituiamo i valori esatti della funzione soluzione $\y(t_k), \dots, \y(t_{k+s})$. Questa quantità a volte viene normalizzata diversamente dividendola per $\alpha_s$, o per la somma dei $\beta_j$. In ogni caso, quello che ci interessa è l'ordine, cioè la potenza di $h$ come la quale tende a zero: un metodo lineare a più passi si dice \emph{consistente di ordine $p$} se $T = \max_{k} \norm{\boldsymbol{\tau}_k}$ è $\mathcal{O}(h^{p+1})$.
 
-Questa quantità a volte viene normalizzata diversamente dividendola per $\alpha_s$, o per la somma dei $\beta_j$. in ogni caso, $\boldsymbol{\tau}_k$ misura di quanto $\y(t_{k+s})$ differisce dalla quantità $\y_{k+s}$ calcolata dal metodo assumendo che tutti i passi precedenti siano esatti. Come nel caso dei metodi a un passo, un metodo si dice \emph{consistente di ordine $p$} se $T = \max_{k} \norm{\boldsymbol{\tau}_k}$ è $\mathcal{O}(h^{p+1})$.
-
-Analogamente, un metodo si dice \emph{convergente di ordine $p$} se l'errore globale~\eqref{globalerror} (definito esattamente come nei metodi a un passo) è $\mathcal{O}(h^p)$.
+Inoltre, un metodo si dice \emph{convergente di ordine $p$} se l'errore globale~\eqref{globalerror} (definito esattamente come nei metodi a un passo) è $\mathcal{O}(h^p)$.
 
 Possiamo dimostrare che (sotto opportune ipotesi) questi due concetti sono equivalenti, proprio come nei metodi a un passo.
 
@@ -7529,7 +7531,7 @@ y_k + y_{k+1} - y_{k+2} = 0.
 \]
 Esiste una teoria per calcolare le soluzioni delle~\eqref{ricorrenza} che è molto simile a quella per calcolare le soluzioni delle equazioni differenziali lineari a coefficienti costanti. Enunciamo cosa succede, per semplicità limitandoci al caso scalare $(m=1)$.
 
-\begin{theorem}
+\begin{theorem} \label{thm: sol generale diff finite}
 Data l'equazione alle differenze~\eqref{ricorrenza}, definiamo
 \[
 p_1(z) = \alpha_0 + \alpha_1 z + \dots + \alpha_s z^s
@@ -7551,7 +7553,7 @@ il suo polinomio associato (di grado $s$).
     \]
     Una di esse è la famosa \emph{sequenza di Fibonacci}, che è ottenuta prendendo come valori iniziali $y_0 = 0$, $y_1=1$.
 \end{itemize}
-In particolare, vale il seguente risultato.
+Dal teorema~\ref{thm: sol generale diff finite} segue questo risultato.
 \begin{theorem} \label{thm:eq-differenze} Per un'equazione alle differenze~\eqref{ricorrenza}:
 \begin{itemize}
     \item Se (e solo se) tutti gli zeri del polinomio $p_1(z)$ hanno valore assoluto strettamente minore di $1$, allora per ogni scelta dei valori iniziali $y_0, y_1,\dots, y_{s-1}$ la soluzione della~\eqref{ricorrenza} tende a zero quando $k\to\infty$.
@@ -7593,49 +7595,46 @@ Come conseguenza del Teorema~\ref{thm:eq-differenze}, possiamo quindi scrivere i
 \[
     \pi_q(z) = (z^2 -z) - q\left(\frac{3}{2}z - \frac{1}{2}\right) = z^2 - \left(1+\frac32 q\right) z + \frac12 q.
 \]
-Possiamo calcolare le sue soluzioni (in funzione di $q$), ma la formula ottenuta non è particolarmente illuminante. È più interessante vedere cosa succede per qualche valore di $q$ fissato. Per $q=-1$, il polinomio diventa $\pi_{-1}(z) = z^2 + \frac12 z - \frac12$, che ha zeri $\lambda=-1$ e $\lambda=1/2$. Queste soluzioni \emph{non} sono entrambe minori di $1$, quindi $q=-1$ non appartiene alla regione di stabilità del metodo. (In particolare, questo ci dice anche che il metodo \emph{non} è A-stabile).
+Possiamo calcolare le sue soluzioni in funzione di $q$, ma la formula risultante è complicata da studiare. Qui ci limitiamo a veedere cosa succede per un valore di $q$ fissato. Per $q=-1$, il polinomio diventa $\pi_{-1}(z) = z^2 + \frac12 z - \frac12$, che ha zeri $\lambda=-1$ e $\lambda=1/2$. Queste soluzioni \emph{non} sono entrambe minori di $1$, quindi $q=-1$ non appartiene alla regione di stabilità del metodo. (In particolare, questo ci dice anche che il metodo \emph{non} è A-stabile).
 
 
 
 \section{Solutori di equazioni differenziali in Matlab}
 
-Nel laboratorio abbiamo implementato noi da soli alcuni metodi numerici, ma Matlab contiene già al suo interno diverse funzioni che possono essere usate per risolvere numericamente problemi ai valori iniziali~\eqref{cauchy}. La più usata è \lstinline{function [T, Y] = } \lstinline{ode45(f, [a,b], y0)}. Essa prende in input una \emph{function handle} alla funzione $\f(t,\y)$ (che dev'essere \emph{sempre} una funzione di due variabili), un vettore di due elementi \lstinline{[a,b]} (attenzione: qui la sintassi è diversa rispetto alle funzioni che abbiamo scritto in laboratorio), e un valore iniziale \lstinline{y0} (scalare o vettore). Essa restituisce un vettore colonna $T$ e una matrice $Y$ che contiene le iterate $\y_k$ prodotte dal metodo come \emph{righe}; quindi essi sono i trasposti dei valori di output prodotti dalle funzioni che abbiamo scritto noi nel laboratorio.
+Nel laboratorio abbiamo implementato noi da soli alcuni metodi numerici, ma Matlab contiene già al suo interno diverse funzioni che possono essere usate per risolvere numericamente problemi ai valori iniziali~\eqref{cauchy}. La più usata è \lstinline{function [T, Y] = } \lstinline{ode45(f, [a,b], y0)}. Essa prende in input una \emph{function handle} alla funzione $\f(t,\y)$ (che dev'essere \emph{sempre} una funzione di due variabili), un vettore di due elementi \lstinline{[a,b]} (attenzione: è diverso rispetto alle funzioni che abbiamo scritto in laboratorio, che usavano invece due argomenti separati $a$ e $b$), e un valore iniziale \lstinline{y0} (scalare o vettore). Essa restituisce un vettore \emph{colonna} \lstinline{T} e una matrice \lstinline{Y} che contiene le iterate $\y_k \approx \y(t_k)$ prodotte dal metodo come \emph{righe}: quindi essi sono i trasposti dei valori di output prodotti dalle funzioni che abbiamo scritto noi nel laboratorio.
 
-La funzione \lstinline{ode45} utilizza un metodo di Runge--Kutta esplicito di ordine $p=5$, ma contiene uno stimatore dell'errore e lo usa per modificare la lunghezza del passo $h$, adattandola in modo da non fare mai passi più corti o più lunghi del necessario per ottenere una soluzione accurata (metodo di Dormand--Prince o RK45). Pertanto il vettore \lstinline{T} restituito non contiene una sequenza di punti equispaziati, ma una sequenza di punti opportunamente scelti. Tipicamente sono necessari più punti negli intervalli in cui la $\y(t)$ varia più velocemente. Le $\y_k$ restituite corrispondono alla funzione valutata su questa sequenza di punti, cioè $\y_k \approx \y(t_k)$.
+Dettaglio importante, tra gli argomenti di input \emph{non} c'è un numero di passi fissato $n$. Difatti, il vettore \lstinline{T} restituito non contiene punti equispaziati: durante l'esecuzione, il metodo cambia dinamicamente la lunghezza del passo $h = t_{k+1}-t_k$ che usa, adattandola in modo da non fare mai passi più corti o più lunghi del necessario per ottenere una soluzione accurata. Tipicamente sono necessari più punti negli intervalli in cui la $\y(t)$ varia più velocemente. Le $\y_k$ restituite corrispondono alla funzione valutata su questa sequenza di punti, cioè $\y_k \approx \y(t_k)$.
 
-È possibile usare il comando \lstinline{odeset} per specificare alcune opzioni, per esempio la tolleranza richiesta sulla soluzione. Si usa in questo modo:
+Al suo interno, la funzione \lstinline{ode45} utilizza un metodo di Runge--Kutta esplicito di ordine $p=5$. Il metodo usato per stimare l'errore usa un'idea che assomiglia a quella vista nella sezione~\ref{sec:integrazione_stima_errore} per i metodi di integrazione numerica; non la vediamo nel dettaglio.
+
+È possibile usare il comando \lstinline{odeset} per modificare alcuni parametri, per esempio l'accuratezza richiesta sulla soluzione (che influisce quindi su come viene calcolata la lunghezza di ogni passo $h$). Si usa in questo modo:
 \begin{lstlisting}
->> opzioni = odeset('AbsTol', 1e-6, 'RelTol', 1e-3);
+>> opzioni = odeset(AbsTol=1e-6, RelTol=1e-3);
 \end{lstlisting}
-specifica una tolleranza assoluta sulla soluzione calcolata di $10^{-6}$ (cioè, vogliamo che $\norm{\y_k - \y(t_k)}_\infty \leq 10^{-6}$) e una relativa di $10^{-3}$ (cioè, $\frac{\norm{\y_k - \y(t_k)}}{\norm{\y(t_k)}} \leq 10^{-3}$).
-
-Le opzioni impostate vengono salvate in una variabile \lstinline{opzioni} che possiamo poi passare al solutore come ultimo argomento:
+specifica una tolleranza \emph{assoluta} sulla soluzione calcolata di $10^{-6}$ (cioè, vogliamo che $\norm{\y_k - \y(t_k)}_\infty \leq 10^{-6}$) e una \emph{relativa} di $10^{-3}$ (cioè, $\frac{\norm{\y_k - \y(t_k)}}{\norm{\y(t_k)}} \leq 10^{-3}$). Le opzioni impostate vengono salvate in una variabile \lstinline{opzioni} che passiamo al solutore come ultimo argomento:
 \begin{lstlisting}
 >> ode45(f, [a,b], y0, opzioni);
 \end{lstlisting}
-Guardando la documentazione di \lstinline{odeset} (con il comando \lstinline{>> doc odeset} da dentro Matlab) trovate altre opzioni.
+Guardando la documentazione di \lstinline{odeset} (con il comando \lstinline{>> doc odeset} da dentro Matlab) trovate altre opzioni che si possono cambiare.
 
 Indipendentemente da questi miglioramenti, \lstinline{ode45} usa un metodo esplicito, quindi ha sempre il problema di richiedere passi $h$ molto corti (e quindi un alto numero di iterazioni e costo computazionale) per risolvere adeguatamente problemi stiff.
 
-Matlab contiene anche funzioni per risolvere equazioni differenziali che utilizzano metodi impliciti; la più comune è la funzione \lstinline{ode15s}. Essa accetta e ritorna gli stessi argomenti di \lstinline{ode45}, ma utilizza un metodo implicito e quindi è adatta anche a problemi stiff (come indica la \lstinline{s} nel nome della funzione). Utilizza diversi metodi impliciti a più passi, di ordine variabile da 1 a 5, cambiando il metodo e la lunghezza del passo a seconda dell'accuratezza richiesta. I metodi usati sono una variante dei metodi BDF che già abbiamo citato. Notare che cambiare la lunghezza del passo è più complicato per metodi a più passi, visto che non è più possibile riutilizzare direttamente i valori di $\f(t_{k+j},\y_{k+j})$ calcolati nei passi precedenti.
-
+Matlab contiene anche funzioni per risolvere equazioni differenziali che utilizzano metodi impliciti; la più comune è la funzione \lstinline{ode15s}. Essa accetta e ritorna gli stessi argomenti di \lstinline{ode45}, ma utilizza un metodo implicito e quindi è adatta anche a problemi stiff (come indica la \lstinline{s} nel nome della funzione). Utilizza internamente diversi metodi impliciti a più passi, di ordine variabile da 1 a 5, cambiando il metodo e la lunghezza del passo a seconda dell'accuratezza richiesta. I metodi che usa sono una variante dei metodi BDF che già abbiamo citato. Notare che cambiare la lunghezza del passo è più complicato per metodi a più passi: se cambiamo $h$, non è più possibile riutilizzare direttamente i valori di $\y_k$ e $\f_k$ calcolati nei passi precedenti.
 \begin{lstlisting}
 >> A = [-10 -10; -10 -11];
 >> f = @(t, y) A*y;
 >> ode15s(f, [0,1], [1,0])
 \end{lstlisting}
 
-Nel caso dei metodi impliciti, un'opzione aggiuntiva particolarmente utile per migliorare le performance dei metodi è fornire a Matlab la matrice Jacobiana $\frac{\partial \f}{\partial \y}$. Difatti \lstinline{ode15s} (e varianti) utilizzano un metodo tipo-Newton per calcolare $\y_{k+s}$ dall'equazione implicita che lo definisce; e se lo ricordate questi metodi necessitano al loro interno della derivata della funzione che definisce l'equazione da risolvere. Lo Jacobiano può essere inserito tramite un'altra coppia di parametri \lstinline{'Jacobian', J} passati ad \lstinline{odeset}; qui \lstinline{J} può essere una matrice costante oppure una function handle \lstinline{J(t, y)}.
-
+Per i metodi impliciti, un'opzione aggiuntiva particolarmente utile per migliorare le performance dei metodi è fornire a Matlab la matrice Jacobiana $\frac{\partial \f}{\partial \y}$. Difatti \lstinline{ode15s} (e varianti) utilizzano un metodo tipo-Newton per calcolare $\y_{k+s}$ dall'equazione implicita che lo definisce; e, come abbiamo visto, questi metodi necessitano al loro interno dello Jacobiano della funzione che definisce l'equazione da risolvere. Lo Jacobiano può essere inserito tramite un'altra coppia di parametri \lstinline{Jacobian=J} passati ad \lstinline{odeset}; qui \lstinline{J} può essere una matrice costante oppure una function handle \lstinline{J(t, y)}. Ad esempio:
 \begin{lstlisting}
 >> ode15s(f, [0,1], [1,0], odeset('Jacobian', A));
 \end{lstlisting}
+In questo problema semplice, specificare lo Jacobiano non fa una grossa differenza, ma vedremo tra poco un esempio in cui invece è molto utile.
 
-In questo caso il problema è comunque semplice, quindi le performance dei due metodi non cambiano di molto.
+Oltre a queste due Matlab contiene anche altre funzioni che usano metodi di ordine diverso, per esempio \lstinline{ode23} che utilizza un metodo di Runge--Kutta di ordine inferiore, o \lstinline{ode23s} che (come indica la \lstinline{s}) è un altro metodo adatto per problemi stiff. Non li vediamo nei dettagli.
 
-Esistono anche altre funzioni, per esempio \lstinline{ode23} che utilizza un metodo di Runge--Kutta di ordine inferiore, o \lstinline{ode23s} che (come indica la \lstinline{s}) è un altro metodo adatto per problemi stiff.
-
-\section{Esempio: problema di Robertson}
+\section{Esempio: il problema di Robertson}
 
 Un esempio classico di problema stiff deriva dalla modellizzazione del sistema di reazioni chimiche
 \[
@@ -7648,7 +7647,7 @@ Un esempio classico di problema stiff deriva dalla modellizzazione del sistema d
 Qualitativamente, la prima e la terza reazione convertono la specie $A$ nella specie $B$ e viceversa, mentre la seconda reazione ``rimuove'' la specie $B$ dal sistema trasformandola irreversibilmente nella specie $C$. Quindi sul lungo periodo ci aspettiamo che le specie $A$ e $B$ vengano convertite interamente in $C$. Inoltre, la quantità totale $[A] + [B] + [C]$ (massa) è conservata.
 
 Il sistema di equazioni differenziali che fornisce la quantità delle tre specie presente rispetto al tempo è
-\[
+\begin{equation} \label{robertson_esplicita}
 \frac{d}{dt}
 \begin{bmatrix}
     y^{(1)}\\
@@ -7661,19 +7660,18 @@ Il sistema di equazioni differenziali che fornisce la quantità delle tre specie
     k_1 y^{(1)} - k_2 (y^{(2)})^2 - k_3 y^{(2)} y^{(3)}\\
     k_2 (y^{(2)})^2
 \end{bmatrix}.
-\]
+\end{equation}
 Solitamente, si sceglie il valore iniziale $\y_0 = [1,0,0]^T$ e tre valori su scale molto diverse per le tre costanti cinetiche, $k_1=0.04, k_2=3\cdot 10^7, k_3 = 10^4$. Questa differenza di scale rende il problema fortemente stiff.
 
-Osservazioni numeriche:
-
+Testando il metodo con Matlab, possiamo fare le seguenti osservazioni.
 \begin{itemize}
-    \item \lstinline{ode45} richiede un numero estremamente alto di passi intermedi: anche su $[a,b]=[0,100]$ sono necessari più di 400.000 punti intermedi. Tentare periodi più lunghi è senza speranza.
+    \item \lstinline{ode45} richiede un numero estremamente alto di passi intermedi: anche su $[a,b]=[0,100]$ sono necessari più di 400\,000 punti intermedi. Tentare periodi più lunghi è senza speranza.
     \item \lstinline{ode15s} risolve il problema con molti meno passi.
-    \item È necessaria una simulazione su un intervallo di tempo molto lungo prima di confermare le proprietà viste teoricamente che tutta la massa viene convertita da $A$ a $C$; si ha $\y(10^6) \approx [0.002, 0, 0.998]$.
-    \item Si apprezza molto meglio il comportamento disegnando il grafico in scala semilogaritmica (\lstinline{semilogx(t, y, '-x')}).
-    \item La seconda componente (quantità di $B$) resta sempre molto bassa e va plottata a parte perché si veda qualcosa (\lstinline{semilogx(t,y(:,2), '-x')}).
-    \item Ci sono poche speranze con metodi ``semplici'' come Eulero esplicito o implicito.
-    \item Possiamo anche calcolare lo Jacobiano del sistema e fornirlo come argomento a \lstinline{ode15s}.
+    \item È necessaria una simulazione su un intervallo di tempo molto lungo per confermare che effettivamente tutta la massa viene convertita da $A$ a $C$; si ha $\y(10^6) \approx [0.002, 0, 0.998]$.
+    \item Per visualizzare meglio il comportamento, è utile disegnare un grafico in cui il tempo è rappresentato in scala semilogaritmica: \lstinline{semilogx(t, y, '-x')}.
+    \item La seconda componente (quantità della specie $B$) resta sempre molto bassa, va plottata a parte perché si veda qualcosa: \lstinline{semilogx(t,y(:,2), '-x')}.
+    \item Metodi più semplici come quello di Eulero esplicito o implicito non funzionano bene per un problema come questo, che combina stiffness e una lunga scala di tempi.
+    \item Possiamo calcolare lo Jacobiano del membro di destra della~\eqref{robertson_esplicita} e fornirlo come argomento a \lstinline{ode15s}; questo rende il metodo più efficiente. (Il numero di passi resta lo stesso, ma il tempo totale di calcolo è inferiore.)
 \end{itemize}
 
 \end{conditional}
