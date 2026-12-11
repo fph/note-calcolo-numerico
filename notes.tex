@@ -7628,7 +7628,7 @@ Matlab contiene anche funzioni per risolvere equazioni differenziali che utilizz
 
 Per i metodi impliciti, un'opzione aggiuntiva particolarmente utile per migliorare le performance dei metodi è fornire a Matlab la matrice Jacobiana $\frac{\partial \f}{\partial \y}$. Difatti \lstinline{ode15s} (e varianti) utilizzano un metodo tipo-Newton per calcolare $\y_{k+s}$ dall'equazione implicita che lo definisce; e, come abbiamo visto, questi metodi necessitano al loro interno dello Jacobiano della funzione che definisce l'equazione da risolvere. Lo Jacobiano può essere inserito tramite un'altra coppia di parametri \lstinline{Jacobian=J} passati ad \lstinline{odeset}; qui \lstinline{J} può essere una matrice costante oppure una function handle \lstinline{J(t, y)}. Ad esempio:
 \begin{lstlisting}
->> ode15s(f, [0,1], [1,0], odeset('Jacobian', A));
+>> ode15s(f, [0,1], [1,0], odeset(Jacobian=A));
 \end{lstlisting}
 In questo problema semplice, specificare lo Jacobiano non fa una grossa differenza, ma vedremo tra poco un esempio in cui invece è molto utile.
 
